@@ -1,0 +1,1248 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ScanAligner · Учебная методичка C#</title><style>
+  :root{
+    --bg:#eef1f6; --surface:#ffffff; --ink:#191f2e; --muted:#636d7f;
+    --line:#dde3ec; --brand:#3a4db3; --brand-soft:#eaedf8; --done:#1f9d6b;
+    --warn:#c0871a; --danger:#c0492f; --code-bg:#1b2130; --code-ink:#e6e9f2; --code-cmt:#8a93a8;
+    --inl-bg:#eef0f6; --inl-ink:#33405e;
+    --call-bg:#f6f8fc; --warn-bg:#fdf8ee; --danger-bg:#fcf1ee; --tip-bg:#f1faf5; --hover:#f4f6fa;
+    --radius:12px;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#12151d; --surface:#1a1f2b; --ink:#e4e8f1; --muted:#98a1b3; --line:#2b3242;
+      --brand:#8b9bff; --brand-soft:#262d4a; --done:#3cc38b; --warn:#e0a73a; --danger:#ef7a5f;
+      --code-bg:#0f131b; --inl-bg:#262c3b; --inl-ink:#c6cfe6;
+      --call-bg:#1f2536; --warn-bg:#2a2518; --danger-bg:#2c1d19; --tip-bg:#17281f; --hover:#222838;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151d; --surface:#1a1f2b; --ink:#e4e8f1; --muted:#98a1b3; --line:#2b3242;
+    --brand:#8b9bff; --brand-soft:#262d4a; --done:#3cc38b; --warn:#e0a73a; --danger:#ef7a5f;
+    --code-bg:#0f131b; --inl-bg:#262c3b; --inl-ink:#c6cfe6;
+    --call-bg:#1f2536; --warn-bg:#2a2518; --danger-bg:#2c1d19; --tip-bg:#17281f; --hover:#222838;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;scroll-padding-top:calc(16px + env(safe-area-inset-top,0px));}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.62;
+    -webkit-font-smoothing:antialiased;padding-bottom:64px;font-size:15.5px;}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px;}
+  a{color:var(--brand);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  header.hero{background:linear-gradient(180deg,#20264a 0%,#2b3566 100%);color:#fff;padding:38px 0 30px;}
+  .kicker{font-size:13px;letter-spacing:.02em;color:#aeb7e6;margin:0 0 8px;}
+  h1{font-size:31px;line-height:1.14;margin:0 0 8px;font-weight:800;letter-spacing:-.01em;}
+  .hero p{color:#c9cfef;font-size:15.5px;margin:0;max-width:66ch;}
+
+  .toc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:22px auto;padding:16px 20px;}
+  .toc h2{font-size:13px;color:var(--muted);margin:0 0 10px;font-weight:700;}
+  .toc ol{margin:0;padding-left:22px;columns:2;column-gap:26px;font-size:14px;}
+  .toc li{margin:4px 0;break-inside:avoid;}
+  .toc .part{display:block;font-weight:700;color:var(--muted);list-style:none;margin:10px 0 2px -22px;font-size:12.5px;}
+  @media(max-width:560px){.toc ol{columns:1;}}
+
+  section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:16px auto;padding:22px 24px;}
+  section h2{font-size:20px;font-weight:800;margin:0 0 4px;display:flex;align-items:baseline;gap:12px;}
+  .num{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:8px;
+    background:var(--brand-soft);color:var(--brand);font-size:14px;font-weight:800;flex:0 0 auto;}
+  section h3{font-size:15.5px;font-weight:700;margin:20px 0 6px;}
+  p{margin:10px 0;}
+  ul,ol{margin:10px 0;padding-left:22px;}
+  li{margin:6px 0;}
+  code.inl{font-family:var(--mono);font-size:.88em;background:var(--inl-bg);color:var(--inl-ink);padding:2px 6px;border-radius:5px;}
+  strong{font-weight:700;}
+
+  .codewrap{position:relative;margin:14px 0;}
+  .lang{position:absolute;top:8px;right:12px;font-family:var(--mono);font-size:11px;color:#9aa3b8;letter-spacing:.04em;text-transform:uppercase;}
+  pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:16px 18px;overflow-x:auto;
+    font-family:var(--mono);font-size:13px;line-height:1.65;margin:0;}
+  pre.code .cmt{color:var(--code-cmt);}
+  pre.code .hl{color:#ffd479;}
+
+  .call{border-left:4px solid var(--brand);background:var(--call-bg);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;font-size:14.5px;}
+  .call b{display:block;margin-bottom:2px;}
+  .call.warn{border-color:var(--warn);background:var(--warn-bg);}
+  .call.warn b{color:var(--warn);}
+  .call.danger{border-color:var(--danger);background:var(--danger-bg);}
+  .call.danger b{color:var(--danger);}
+  .call.tip{border-color:var(--done);background:var(--tip-bg);}
+  .call.tip b{color:var(--done);}
+
+  .tablewrap{overflow-x:auto;margin:14px 0;}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{color:var(--muted);font-weight:700;font-size:12.5px;}
+  td code{font-family:var(--mono);font-size:12.5px;color:var(--inl-ink);white-space:normal;overflow-wrap:anywhere;}
+
+  .check .task{display:flex;gap:12px;align-items:flex-start;padding:9px 8px;border-radius:8px;cursor:pointer;}
+  .check .task:hover{background:var(--hover);}
+  .check input{appearance:none;-webkit-appearance:none;margin:1px 0 0;flex:0 0 22px;height:22px;width:22px;
+    border:2px solid #c2cad8;border-radius:6px;cursor:pointer;position:relative;transition:all .12s ease;}
+  .check input:checked{background:var(--done);border-color:var(--done);}
+  .check input:checked::after{content:"";position:absolute;inset:0;background:#fff;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center/16px no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center/16px no-repeat;}
+  .check input:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+  .check .txt{font-size:14.5px;}
+  .check .task.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:#b6c0cd;}
+  .check h3{margin-top:18px;}
+  .progress{margin:14px 0 6px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .done-banner{display:none;margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--tip-bg);border:1px solid #bfe6d4;color:var(--done);font-weight:600;}
+  .done-banner.show{display:block;}
+
+  footer{max-width:860px;margin:24px auto 0;padding:18px 20px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);}
+  footer b{color:var(--ink);}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto;}}
+  .copybtn{position:absolute;top:6px;right:64px;font:600 11px var(--sans);color:#c9cfe6;background:#2b3346;border:1px solid #3a4459;border-radius:6px;padding:3px 9px;cursor:pointer;}
+  .copybtn:hover{background:#36405a;}
+  .copybtn:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+  pre#precheck{max-height:420px;overflow:auto;padding-top:34px;}
+  code.inl{overflow-wrap:anywhere;}
+  h2,h3{overflow-wrap:anywhere;}
+  pre.code.scroll{max-height:460px;overflow:auto;}
+  .codewrap .copybtn + pre.code{padding-top:34px;}
+  .where{margin:16px 0 -8px;padding:7px 12px;border-radius:8px 8px 0 0;font:600 13px/1.4 var(--sans);border-left:4px solid;overflow-wrap:anywhere;}
+  .where code{font:12px var(--mono, ui-monospace, monospace);background:rgba(127,127,127,.15);padding:1px 5px;border-radius:4px;}
+  .where b{font-weight:800;}
+  .where-inline{display:inline-block;margin:2px 2px;border-radius:6px;padding:1px 8px;font-size:12px;}
+  .where-test{background:rgba(37,99,235,.12);border-color:#2563eb;color:#1d4ed8;}
+  .where-stage{background:rgba(217,119,6,.13);border-color:#d97706;color:#b45309;}
+  .where-prod{background:rgba(220,38,38,.12);border-color:#dc2626;color:#b91c1c;}
+  .where-tc{background:rgba(124,58,237,.12);border-color:#7c3aed;color:#6d28d9;}
+  .where-file{background:rgba(22,163,74,.12);border-color:#16a34a;color:#15803d;}
+  .where-any{background:rgba(8,145,178,.12);border-color:#0891b2;color:#0e7490;}
+  .where-info{background:rgba(100,116,139,.12);border-color:#64748b;color:#475569;}
+  @media (prefers-color-scheme: dark){
+    .where-test{color:#93c5fd}.where-stage{color:#fcd34d}.where-prod{color:#fca5a5}
+    .where-tc{color:#c4b5fd}.where-file{color:#86efac}.where-any{color:#67e8f9}.where-info{color:#cbd5e1}
+  }
+
+.diagram{margin:14px 0;border:1px solid var(--line);border-radius:10px;padding:6px}.diagram svg{width:100%;display:block}.formula{border:1px solid var(--line);background:var(--call-bg);font-family:var(--mono);padding:14px;border-radius:8px;overflow:auto}.hero .themebtn{float:right;font:600 12px var(--sans);border:1px solid #aeb7e6;border-radius:6px;background:transparent;color:white;padding:7px 10px;cursor:pointer}.mock{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:15px 0;font-size:12px}.mockbar,.mocktools{padding:8px;background:var(--call-bg);border-bottom:1px solid var(--line)}.mockgrid{display:grid;grid-template-columns:1fr 1fr .7fr;gap:8px;padding:8px}.mockimg{margin-top:5px;height:160px;background:#ddd9d1;display:flex;align-items:center;justify-content:center}.mockgrid p{margin:5px 0}.mocktools{overflow-wrap:anywhere}.where+ .codewrap pre.code{padding-top:34px} @media(max-width:600px){.mockgrid{grid-template-columns:1fr 1fr}.mockgrid>div:last-child{grid-column:1/-1}.mockimg{height:110px}section{padding:18px 14px}} @media print{.copybtn,.themebtn{display:none}section{break-inside:auto}pre.code.scroll{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}body{background:white;color:black}.wrap{max-width:none}}
+</style></head><body>
+<header class="hero"><div class="wrap"><button class="themebtn" id="themeButton">Сменить тему</button><p class="kicker">Учебный проект №09 · C# / .NET 10 · macOS ARM64</p><h1>ScanAligner: от скана до выровненного изображения</h1><p>Полная пошаговая методичка: теория C#, OpenCV и Avalonia, два проекта в одном Solution, исходный код, проверки и подготовка к защите.</p></div></header><div class="wrap">
+<nav class="toc"><h2>Содержание · 14 модулей</h2><ol><li><a href="#m1">Рабочее окружение и карта проекта</a></li><li><a href="#m2">Технологии, ООП и архитектура KISS</a></li><li><a href="#m3">Модель настроек обработки</a></li><li><a href="#m4">Растровые изображения, загрузка и уменьшение</a></li><li><a href="#m5">Поиск и подсветка контура</a></li><li><a href="#m6">Геометрия: горизонтальное выравнивание, центровка, обрезка и ±90°</a></li><li><a href="#m7">Конвейер обработки, подсветка, PNG/TIFF</a></li><li><a href="#m8">Состояние проекта: JSON рядом со сканом</a></li><li><a href="#m9">Командная строка и встроенное тестирование</a></li><li><a href="#m10">Avalonia: основы интерфейса и разметка</a></li><li><a href="#m11">Avalonia: логика окна, события, фоновые задачи, буфер обмена</a></li><li><a href="#m12">Практические проверки на сканах преподавателя</a></li><li><a href="#m13">Завершение, GitHub, демонстрация</a></li><li><a href="#m14">Подготовка к защите и диагностика ошибок</a></li><li><a href="#mentor">Промпт Codex</a></li><li><a href="#checklist">Итоговый чек-лист</a></li></ol></nav>
+<div class="call warn"><b>Статус проверки и границы реализации</b>Методичка адаптирована к согласованной архитектуре 1 Solution + 2 проекта. Сначала теория, затем перенос кода в указанный файл, сборка и проверка. Код написан для .NET 10 / Avalonia 12 / OpenCvSharp4. Фактические версии и пути твоей среды не были присланы, поэтому проверь их в модуле 1. В текущей среде нет .NET SDK, C#-сборка и GUI не запускались. Формула угла и базовая сегментация проверены отдельно на синтетическом растре через Python OpenCV. Реальные сканы преподавателя не были предоставлены как файлы; точность на них ещё предстоит проверить. Не выдавай ожидаемые результаты за фактические.</div>
+<section id="m1"><h2><span class="num">1</span>Рабочее окружение и карта проекта</h2><p>Начинаем с уже подготовленной Codex среды. Не переустанавливай SDK и пакеты, не создавай повторно Solution. Основная цель — сначала понять, затем переписать код, собрать и проверить. Открывай текущий репозиторий в VS Code. Все команды в методичке выполняются из корня репозитория, кроме явно указанных случаев.</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code1">Копировать</button><pre class="code scroll" id="code1">pwd
+uname -m
+dotnet --version
+dotnet --list-sdks
+ls -la
+find . -name &quot;*.csproj&quot; -not -path &quot;*/obj/*&quot; -not -path &quot;*/bin/*&quot;
+git status --short</pre></div><p>В выводе ожидаются ARM64, SDK 10.0.x и два .csproj. В примерах ниже используем корень с папками ScanAligner.Core и ScanAligner.App. Если Codex создал их внутри src/, исправь только значения переменных. Не переносим работающий проект ради совпадения структуры.</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code2">Копировать</button><pre class="code scroll" id="code2">SLN=ScanAligner.sln
+CORE_DIR=ScanAligner.Core
+APP_DIR=ScanAligner.App
+# Если у тебя .slnx или папки src/, подставь реальные пути.
+dotnet sln &quot;$SLN&quot; list
+dotnet list &quot;$APP_DIR&quot; reference
+dotnet list &quot;$CORE_DIR&quot; package
+dotnet list &quot;$APP_DIR&quot; package
+dotnet build &quot;$SLN&quot;
+dotnet run --project &quot;$APP_DIR&quot;</pre></div><div class="call warn"><b>Важно</b>Переменные SLN, CORE_DIR, APP_DIR существуют только в текущем терминале. После его перезапуска задай их заново. Для OpenCV проверь, что OpenCvSharp4 и нативный пакет macOS arm64 совместимы. Avalonia 12 используется для Clipboard API. Не изменяй версии, если они уже совместимы.</div><div class="tablewrap"><table><thead><tr><th>Компонент</th><th>Где находится</th><th>Зачем</th></tr></thead><tbody><tr><td>Solution .sln/.slnx</td><td>Корень</td><td>Собирает два проекта вместе</td></tr><tr><td>Core .csproj</td><td>Библиотека</td><td>Зависит от OpenCvSharp, не от Avalonia</td></tr><tr><td>App .csproj</td><td>Приложение</td><td>Avalonia, ссылка на Core, GUI/CLI</td></tr><tr><td>NuGet</td><td>Ссылки в .csproj</td><td>Загружает managed и native библиотеки</td></tr><tr><td>global.json</td><td>Корень (если есть)</td><td>Фиксирует семейство SDK 10</td></tr></tbody></table></div><p>В обоих .csproj проверь свойства (вставлять в существующий PropertyGroup, только если отсутствуют). В App для консольного вывода выбери Exe. Не заменяй весь csproj, сохрани пакеты Avalonia, Fluent theme и ProjectReference.</p><div class="where where-file">Файл · соответствующий .csproj</div><div class="codewrap"><span class="lang">xml</span><button type="button" class="copybtn" data-copy="code3">Копировать</button><pre class="code scroll" id="code3">&lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+&lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+&lt;Nullable&gt;enable&lt;/Nullable&gt;
+&lt;!-- Только в App: --&gt;
+&lt;OutputType&gt;Exe&lt;/OutputType&gt;</pre></div><p>Все C# примеры используют namespace ScanAligner.Core / ScanAligner.App. Если в шаблоне другое имя, согласуй с Codex единообразное изменение namespace, x:Class и RootNamespace. Имена файлов не должны дублироваться. Пустой Class1.cs можно оставить, но в финале удалить только после проверки, что он нигде не используется.</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code4">Копировать</button><pre class="code scroll" id="code4">mkdir -p docs samples/input samples/output
+# Нативный OpenCV читает лимит из окружения процесса.
+export OPENCV_IO_MAX_IMAGE_PIXELS=180000000</pre></div><div class="call warn"><b>Важно</b>Укажи реальные пути к сканам, не загружай сразу весь каталог. 180 млн пикселей и 30 000 px на сторону — защитные ограничения нашей реализации, не универсальные пределы OpenCV. Увеличивать их без измерений памяти не нужно.</div><h3>Контрольные вопросы</h3><ul><li>Чем SDK отличается от Runtime?</li><li>Почему App ссылается на Core, а не наоборот?</li><li>Что содержится в .csproj?</li></ul></section><section id="m2"><h2><span class="num">2</span>Технологии, ООП и архитектура KISS</h2><p>C# — компилируемый язык со статической типизацией. .NET SDK компилирует код в IL, а среда выполнения исполняет его. OpenCvSharp — обёртка: наш C# вызывает нативные функции OpenCV на C++. AXAML — XML-разметка Avalonia; C# управляет событиями. JSON — текстовый формат данных. Git фиксирует изменения.</p><div class="tablewrap"><table><thead><tr><th>Технология</th><th>Язык / формат</th><th>Что изучаем</th></tr></thead><tbody><tr><td>C# 14 / .NET 10</td><td>C#, C++ в платформе</td><td>Классы, типы, исключения, Task</td></tr><tr><td>Avalonia</td><td>C#, AXAML/XML</td><td>Window, Grid, Image, события, темы, диалоги</td></tr><tr><td>OpenCvSharp4 / OpenCV</td><td>C# / C++</td><td>Mat, маски, контуры, аффинные преобразования</td></tr><tr><td>System.Text.Json</td><td>C# / JSON</td><td>Сериализация и проверка настроек</td></tr><tr><td>NuGet / MSBuild</td><td>CLI / XML</td><td>Зависимости, компиляция, ProjectReference</td></tr><tr><td>Git / GitHub</td><td>CLI</td><td>История модулей и репозиторий</td></tr><tr><td>HTML-методичка</td><td>HTML, CSS, JavaScript</td><td>Только учебный документ, не зависимость программы</td></tr></tbody></table></div><div class="where where-info">Схема — не команда</div><div class="codewrap"><span class="lang">структура</span><button type="button" class="copybtn" data-copy="code5">Копировать</button><pre class="code scroll" id="code5">ScanAligner/
+  ScanAligner.sln (или .slnx)
+  ScanAligner.Core/
+    ProcessingSettings.cs
+    ImageDocument.cs
+    ContourDetection.cs
+    GeometryPlan.cs
+    ScanProcessor.cs
+    ProjectState.cs
+  ScanAligner.App/
+    App.axaml + App.axaml.cs
+    Program.cs
+    Cli.cs
+    SelfTest.cs
+    MainWindow.axaml + MainWindow.axaml.cs
+    Preferences.cs
+  docs/
+  samples/input/
+  samples/output/</pre></div><p>Поток управления: пользователь → App (GUI или CLI) → ScanProcessor → детектор и GeometryPlan → Mat → экспорт. StateStore работает с настройками, а не с UI. Это позволяет использовать Core из любого .NET-приложения. В App применяем code-behind: обработчики событий окна выполняют только координацию, не вычисляют углы и контуры. Полный MVVM не обязателен и сознательно исключён по KISS; он полезен при более сложном UI.</p><div class="tablewrap"><table><thead><tr><th>Механизм C#</th><th>Смысл / аналог Python</th><th>Где будет</th></tr></thead><tbody><tr><td>class</td><td>Тип объекта; class в Python</td><td>ImageDocument, ScanProcessor</td></tr><tr><td>record</td><td>Модель данных с равенством по значениям</td><td>ProcessingSettings, GeometryPlan</td></tr><tr><td>get; init;</td><td>Свойство, которое задаётся при создании</td><td>Настройки</td></tr><tr><td>with</td><td>Создать копию record с изменёнными полями</td><td>Поворот, CLI</td></tr><tr><td>interface</td><td>Контракт методов, аналог Protocol/ABC</td><td>IContourDetector, IDisposable</td></tr><tr><td>abstract / override</td><td>Базовый алгоритм и переопределяемый шаг</td><td>ThresholdDetector и два режима</td></tr><tr><td>List&lt;T&gt;, T[]</td><td>Типизированный список и массив</td><td>Пиксели края и точки</td></tr><tr><td>event / +=</td><td>Подписка на событие</td><td>Window.Opened, KeyDown, Click</td></tr><tr><td>using var</td><td>Dispose в конце области, аналог with</td><td>Mat, поток</td></tr><tr><td>Task / async / await</td><td>Асинхронное ожидание; Task.Run для CPU</td><td>GUI</td></tr><tr><td>try/catch/finally</td><td>Обработка ошибки и освобождение</td><td>Открытие, экспорт, GUI</td></tr><tr><td>LINQ</td><td>Select/Min/Max — обработка коллекций</td><td>Геометрия и контуры</td></tr></tbody></table></div><div class="call tip"><b>Принятое решение</b>Не нужно создавать сервис на каждую математическую операцию. Шесть файлов Core достаточно. Отдельный проект тестов не создаём: SelfTest встроен в App. Код написан как полный эталон для переписывания, но не является подтверждённой сборкой на твоём Mac.</div><h3>Контрольные вопросы</h3><ul><li>В чём отличие class от record?</li><li>Зачем интерфейс IContourDetector, если есть базовый класс?</li><li>Почему code-behind не должен вызывать Cv2 напрямую?</li></ul></section><section id="m3"><h2><span class="num">3</span>Модель настроек обработки</h2><p>Начинаем с данных, которые будет читать и GUI, и CLI. enum ограничивает варианты режима. Неизменяемые init-свойства делают состояние удобным для фоновых операций: каждая обработка получает отдельный снимок настроек. Проверка Validate — единое место контроля диапазонов, чтобы неверные параметры не дошли до алгоритма.</p><div class="where where-file">Файл · ScanAligner.Core/ProcessingSettings.cs</div><div class="codewrap"><span class="lang">csharp</span><button type="button" class="copybtn" data-copy="code6">Копировать</button><pre class="code scroll" id="code6">namespace ScanAligner.Core;
+
+public enum DetectionMode { Automatic, Manual }
+
+public sealed record ProcessingSettings
+{
+    public DetectionMode Mode { get; init; } = DetectionMode.Automatic;
+    public int Threshold { get; init; } = 235;
+    public bool Align { get; init; } = true;
+    public bool Center { get; init; } = true;
+    public bool Crop { get; init; } = false;
+    public bool ShowContour { get; init; } = true;
+    public int Margin { get; init; } = 0;
+    public int QuarterTurns { get; init; } = 0;
+
+    public void Validate()
+    {
+        if (!Enum.IsDefined(Mode) || Threshold is &lt; 1 or &gt; 254 ||
+            Margin is &lt; -10000 or &gt; 10000 || QuarterTurns is &lt; 0 or &gt; 3)
+            throw new ArgumentException(&quot;Недопустимые параметры обработки.&quot;);
+    }
+}</pre></div><div class="tablewrap"><table><thead><tr><th>Свойство</th><th>Назначение</th></tr></thead><tbody><tr><td>Mode / Threshold</td><td>Автоматический порог по фону либо ручной порог 1–254</td></tr><tr><td>Align</td><td>Компенсация наклона</td></tr><tr><td>Center</td><td>Перенос центра объекта</td></tr><tr><td>Crop</td><td>Обрезка по прямоугольнику</td></tr><tr><td>ShowContour</td><td>Только визуальная подсветка, не экспорт</td></tr><tr><td>Margin</td><td>N в исходных пикселях, + рамка, − внутрь</td></tr><tr><td>QuarterTurns</td><td>0/1/2/3 четверти оборота по часовой стрелке</td></tr></tbody></table></div><p>Пример выражения: <code class="inl">var next = settings with { QuarterTurns = (settings.QuarterTurns + 1) % 4 };</code> создаёт новый объект. После четырёх нажатий снова получаем 0. Произвольный угол автоматически определяется из контура, поэтому в JSON сохраняются параметры определения, а не устаревающее производное значение.</p><h3>Проверка результата</h3><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code7">Копировать</button><pre class="code scroll" id="code7">dotnet build &quot;$CORE_DIR&quot;</pre></div><p><b>Ожидается:</b> Сборка библиотеки без ошибок. После добавления последующих модулей можно проверить значения через SelfTest.</p><p>После проверки, если хочешь зафиксировать этап:</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code8">Копировать</button><pre class="code scroll" id="code8">git status
+git add $CORE_DIR
+git commit -m &quot;Add processing settings&quot;</pre></div><h3>Контрольные вопросы</h3><ul><li>Почему init, а не set?</li><li>Что означает оператор %?</li><li>Почему ShowContour не должен менять пиксели экспорта?</li></ul></section><section id="m4"><h2><span class="num">4</span>Растровые изображения, загрузка и уменьшение</h2><p>Растр — двумерный массив пикселей. Mat хранит строки, столбцы, число каналов и глубину. 8-битный канал содержит 0…255, 16-битный — 0…65535. В OpenCV обычный цветной порядок BGR, а не RGB. DPI — физическая плотность сканирования, не число пикселей само по себе. Одинаковый размер в сантиметрах при большем DPI означает больше пикселей.</p><div class="tablewrap"><table><thead><tr><th>Пример</th><th>Расчёт</th><th>ОЗУ только для одного растра</th></tr></thead><tbody><tr><td>12 000 × 8 000 RGB 8 бит</td><td>96 млн × 3 байта</td><td>288 MB ≈ 275 MiB</td></tr><tr><td>12 000 × 8 000 RGB 16 бит</td><td>96 млн × 6 байт</td><td>576 MB ≈ 549 MiB</td></tr><tr><td>1600 × 1067 RGB 8 бит</td><td>1,707 млн × 3 байта</td><td>≈ 4,9 MiB</td></tr></tbody></table></div><p>Оригинал загружаем ImreadModes.Unchanged — не меняем глубину и каналы. Preview — максимум 1600 px по длинной стороне, с сохранением пропорций. Для анализа переводим 16 бит в 8, но Original остаётся полноразмерным и исходной глубины. При уменьшении InterpolationFlags.Area усредняет исходные пиксели. Mat владеет нативной памятью: сборщик мусора не освобождает её своевременно, поэтому IDisposable и using обязательны.</p><div class="where where-file">Файл · ScanAligner.Core/ImageDocument.cs</div><div class="codewrap"><span class="lang">csharp</span><button type="button" class="copybtn" data-copy="code9">Копировать</button><pre class="code scroll" id="code9">using OpenCvSharp;
+
+namespace ScanAligner.Core;
+
+public sealed class ImageDocument : IDisposable
+{
+    public const int PreviewSide = 1600;
+    public const long MaxPixels = 180_000_000;
+    public const int MaxSide = 30_000;
+    internal Mat Original { get; }
+    internal Mat Preview { get; }
+    public string FilePath { get; }
+    public int Width =&gt; Original.Cols;
+    public int Height =&gt; Original.Rows;
+    public bool Is16Bit =&gt; Original.ElemSize1() == 2;
+    public string PixelType =&gt; Original.Type().ToString();
+
+    private ImageDocument(string path, Mat original, Mat preview)
+    {
+        FilePath = path;
+        Original = original;
+        Preview = preview;
+    }
+
+    public static void CheckSize(int width, int height)
+    {
+        if (width &lt;= 0 || height &lt;= 0 || width &gt; MaxSide || height &gt; MaxSide ||
+            (long)width * height &gt; MaxPixels)
+            throw new InvalidOperationException(&quot;Размер изображения превышает лимит программы.&quot;);
+    }
+
+    public static ImageDocument Open(string path)
+    {
+        path = Path.GetFullPath(path);
+        if (!File.Exists(path)) throw new FileNotFoundException(&quot;Файл не найден.&quot;, path);
+        if (Path.GetExtension(path).ToLowerInvariant() is not
+            (&quot;.jpg&quot; or &quot;.jpeg&quot; or &quot;.png&quot; or &quot;.tif&quot; or &quot;.tiff&quot;))
+            throw new ArgumentException(&quot;Поддерживаются JPEG, PNG и TIFF.&quot;);
+
+        var original = Cv2.ImRead(path, ImreadModes.Unchanged);
+        Mat? preview = null;
+        try
+        {
+            if (original.Empty()) throw new InvalidDataException(&quot;Не удалось прочитать изображение.&quot;);
+            CheckSize(original.Cols, original.Rows);
+            var type = original.Type();
+            if (type != MatType.CV_8UC1 &amp;&amp; type != MatType.CV_8UC3 &amp;&amp; type != MatType.CV_8UC4 &amp;&amp;
+                type != MatType.CV_16UC1 &amp;&amp; type != MatType.CV_16UC3 &amp;&amp; type != MatType.CV_16UC4)
+                throw new NotSupportedException(&quot;Нужен скан с 1, 3 или 4 каналами, 8/16 бит на канал.&quot;);
+
+            double scale = Math.Min(1.0, (double)PreviewSide / Math.Max(original.Cols, original.Rows));
+            using var small = new Mat();
+            if (scale &lt; 1)
+                Cv2.Resize(original, small, new Size(
+                    Math.Max(1, (int)Math.Round(original.Cols * scale)),
+                    Math.Max(1, (int)Math.Round(original.Rows * scale))),
+                    0, 0, InterpolationFlags.Area);
+            else original.CopyTo(small);
+            preview = To8Bit(small);
+            return new ImageDocument(path, original, preview);
+        }
+        catch
+        {
+            preview?.Dispose();
+            original.Dispose();
+            throw;
+        }
+    }
+
+    internal static Mat To8Bit(Mat source)
+    {
+        var result = new Mat();
+        try
+        {
+            // 65535 / 257 = 255; число каналов сохраняется.
+            source.ConvertTo(result, MatType.CV_8U, source.ElemSize1() == 2 ? 1.0 / 257 : 1.0);
+            return result;
+        }
+        catch { result.Dispose(); throw; }
+    }
+
+    public void Dispose()
+    {
+        Preview.Dispose();
+        Original.Dispose();
+    }
+}</pre></div><div class="tablewrap"><table><thead><tr><th>Часть</th><th>Объяснение</th></tr></thead><tbody><tr><td>Open</td><td>Проверяет путь, расширение, тип и размеры; загружает Mat</td></tr><tr><td>Original / Preview</td><td>internal: другие проекты не могут менять матрицы напрямую</td></tr><tr><td>private constructor</td><td>Создание документа только после успешной загрузки</td></tr><tr><td>CheckSize</td><td>Проверка лимита с long, чтобы width*height не переполнился</td></tr><tr><td>To8Bit</td><td>Деление 16-битных значений на 257; оригинал не меняется</td></tr><tr><td>catch / Dispose</td><td>При ошибке не оставляет нативные матрицы в памяти</td></tr></tbody></table></div><div class="call warn"><b>Важно</b>Лимит переменной окружения задавай до запуска dotnet run. Проверка после ImRead не гарантирует защиту от всех чрезмерных или повреждённых файлов. TIFF — первая страница; EXIF-ориентация при Unchanged игнорируется; 32-битные, палитровые/необычные форматы могут декодироваться иначе или отклоняться. Начинай с обычных непрозрачных сканов.</div><h3>Проверка результата</h3><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code10">Копировать</button><pre class="code scroll" id="code10">dotnet build &quot;$CORE_DIR&quot;</pre></div><p><b>Ожидается:</b> Код загрузки компилируется. Практический тест загрузки и нативной библиотеки будет в модуле 9.</p><p>После проверки, если хочешь зафиксировать этап:</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code11">Копировать</button><pre class="code scroll" id="code11">git status
+git add $CORE_DIR
+git commit -m &quot;Add image document and preview&quot;</pre></div><h3>Контрольные вопросы</h3><ul><li>Почему нельзя считать размер JPEG на диске равным размеру Mat?</li><li>Зачем хранить Original и Preview отдельно?</li><li>Что произойдёт с Mat при выходе из using?</li></ul></section><section id="m5"><h2><span class="num">5</span>Поиск и подсветка контура</h2><p>Сканер обычно оставляет светлый фон. Полезный объект может быть темнее. Переводим BGR в серый, сглаживаем шум GaussianBlur (окно 5×5), строим бинарную маску BinaryInv: если яркость не больше порога, пиксель маски 255, иначе 0. Морфологическое замыкание (dilation → erosion) соединяет небольшие разрывы. FindContours возвращает внешние границы белых областей.</p><div class="diagram"><svg viewBox="0 0 720 130" role="img" aria-label="Этапы выделения контура"><g font-size="12" text-anchor="middle" fill="currentColor"><g transform="translate(15 8)"><rect width="150" height="85" rx="5" fill="#e9e4d9" stroke="#808080"/><g transform="translate(75 42) rotate(-12)"><rect x="-49" y="-27" width="98" height="54" fill="#a2c0c9" stroke="#7b9199" stroke-width="1"/></g><text x="75" y="110">Скан</text></g><g transform="translate(195 8)"><rect width="150" height="85" rx="5" fill="#e5e5e5" stroke="#808080"/><g transform="translate(75 42) rotate(-12)"><rect x="-49" y="-27" width="98" height="54" fill="#888" stroke="#777" stroke-width="1"/></g><text x="75" y="110">Серый + шумоподавление</text></g><g transform="translate(375 8)"><rect width="150" height="85" rx="5" fill="#222" stroke="#808080"/><g transform="translate(75 42) rotate(-12)"><rect x="-49" y="-27" width="98" height="54" fill="#fff" stroke="#fff" stroke-width="1"/></g><text x="75" y="110">Бинарная маска</text></g><g transform="translate(555 8)"><rect width="150" height="85" rx="5" fill="#e9e4d9" stroke="#808080"/><g transform="translate(75 42) rotate(-12)"><rect x="-49" y="-27" width="98" height="54" fill="#a2c0c9" stroke="#16824e" stroke-width="3"/></g><text x="75" y="110">Внешний контур</text></g></g></svg></div><p>Режим Automatic оценивает медиану яркости по краям скана и вычитает 18. Например, фон 242 → порог 224. Режим Manual позволяет вручную выбрать порог. Это не нейросеть: правило прозрачно и поддаётся настройке. Фильтруем маленькие пятна (&lt;1% площади), почти весь лист (&gt;98%), слишком рыхлые контуры и рамку всего скана. Из оставшихся выбираем максимальный по площади. MinAreaRect строит повёрнутый охватывающий прямоугольник; его центр и вершины нужны геометрии.</p><p>При уменьшении ширина и высота округляются отдельно. Поэтому коэффициенты для X и Y считаются независимо. Для координаты центра пикселя p: <b>x_original = (x_preview + 0.5) × W/w − 0.5</b>. Аналогично Y. Контур пересчитывается на оригинал, а прямоугольник заново строится уже в этих координатах.</p><div class="where where-file">Файл · ScanAligner.Core/ContourDetection.cs</div><div class="codewrap"><span class="lang">csharp</span><button type="button" class="copybtn" data-copy="code12">Копировать</button><pre class="code scroll" id="code12">using OpenCvSharp;
+
+namespace ScanAligner.Core;
+
+public sealed record ContourResult(Point2f[] Outline, Point2f[] Corners,
+    Point2f Center, double Angle);
+
+public interface IContourDetector
+{
+    ContourResult? Detect(ImageDocument document, ProcessingSettings settings);
+}
+
+public abstract class ThresholdDetector : IContourDetector
+{
+    protected abstract double GetThreshold(Mat gray, ProcessingSettings settings);
+
+    public ContourResult? Detect(ImageDocument document, ProcessingSettings settings)
+    {
+        using var gray = new Mat();
+        var preview = document.Preview;
+        if (preview.Channels() == 1) preview.CopyTo(gray);
+        else Cv2.CvtColor(preview, gray, preview.Channels() == 4
+            ? ColorConversionCodes.BGRA2GRAY : ColorConversionCodes.BGR2GRAY);
+        Cv2.GaussianBlur(gray, gray, new Size(5, 5), 0);
+        using var mask = new Mat();
+        Cv2.Threshold(gray, mask, GetThreshold(gray, settings), 255, ThresholdTypes.BinaryInv);
+        int k = Math.Clamp((int)Math.Round(Math.Max(gray.Cols, gray.Rows) / 150.0), 3, 15) | 1;
+        using var kernel = Cv2.GetStructuringElement(MorphShapes.Rect, new Size(k, k));
+        Cv2.MorphologyEx(mask, mask, MorphTypes.Close, kernel);
+        Cv2.FindContours(mask, out Point[][] contours, out HierarchyIndex[] _,
+            RetrievalModes.External, ContourApproximationModes.ApproxSimple);
+
+        Point[]? best = null;
+        double bestArea = 0;
+        double total = (double)gray.Cols * gray.Rows;
+        foreach (var contour in contours)
+        {
+            double area = Cv2.ContourArea(contour);
+            if (contour.Length &lt; 4 || area &lt; total * 0.01 || area &gt; total * 0.98) continue;
+            var rect = Cv2.MinAreaRect(contour);
+            double boxArea = (double)rect.Size.Width * rect.Size.Height;
+            if (boxArea &lt;= 0 || area / boxArea &lt; 0.40) continue;
+            var bounds = Cv2.BoundingRect(contour);
+            if (bounds.X &lt;= 1 &amp;&amp; bounds.Y &lt;= 1 &amp;&amp;
+                bounds.Right &gt;= gray.Cols - 1 &amp;&amp; bounds.Bottom &gt;= gray.Rows - 1) continue;
+            if (area &gt; bestArea) { best = contour; bestArea = area; }
+        }
+        if (best is null) return null;
+
+        // Координаты центров пикселей: рабочая копия -&gt; оригинал.
+        double sx = (double)document.Width / preview.Cols;
+        double sy = (double)document.Height / preview.Rows;
+        var outline = best.Select(p =&gt; new Point2f(
+            (float)((p.X + 0.5) * sx - 0.5),
+            (float)((p.Y + 0.5) * sy - 0.5))).ToArray();
+        var fullRect = Cv2.MinAreaRect(outline);
+        var corners = fullRect.Points();
+        var a = corners[0];
+        var b = corners[1];
+        double angle = Math.Atan2(b.Y - a.Y, b.X - a.X) * 180 / Math.PI;
+        // Отклонение от ближайшей горизонтали/вертикали, а не абсолютная ориентация.
+        while (angle &gt;= 45) angle -= 90;
+        while (angle &lt; -45) angle += 90;
+        return new ContourResult(outline, corners, fullRect.Center, angle);
+    }
+}
+
+public sealed class AutomaticContourDetector : ThresholdDetector
+{
+    protected override double GetThreshold(Mat gray, ProcessingSettings settings)
+    {
+        var border = new List&lt;byte&gt;();
+        int step = Math.Max(1, Math.Min(gray.Rows, gray.Cols) / 100);
+        for (int x = 0; x &lt; gray.Cols; x += step)
+        {
+            border.Add(gray.At&lt;byte&gt;(0, x));
+            border.Add(gray.At&lt;byte&gt;(gray.Rows - 1, x));
+        }
+        for (int y = 0; y &lt; gray.Rows; y += step)
+        {
+            border.Add(gray.At&lt;byte&gt;(y, 0));
+            border.Add(gray.At&lt;byte&gt;(y, gray.Cols - 1));
+        }
+        border.Sort();
+        return Math.Clamp(border[border.Count / 2] - 18, 1, 254);
+    }
+}
+
+public sealed class ManualContourDetector : ThresholdDetector
+{
+    protected override double GetThreshold(Mat gray, ProcessingSettings settings) =&gt; settings.Threshold;
+}</pre></div><div class="tablewrap"><table><thead><tr><th>Тип / метод</th><th>Что делает</th></tr></thead><tbody><tr><td>ContourResult</td><td>Массив точек реального контура, 4 вершины прямоугольника, центр, угол</td></tr><tr><td>IContourDetector</td><td>Контракт Detect; null означает отсутствие подходящего кандидата</td></tr><tr><td>ThresholdDetector</td><td>Общий алгоритм, abstract GetThreshold задаёт различающийся шаг</td></tr><tr><td>AutomaticContourDetector</td><td>Выбирает порог по медиане List&lt;byte&gt;</td></tr><tr><td>ManualContourDetector</td><td>Использует заданный пользователем Threshold</td></tr><tr><td>Select / ToArray</td><td>Переносит все точки из уменьшенного растра в оригинальные координаты</td></tr></tbody></table></div><div class="call warn"><b>Важно</b>Граница полезного изображения не всегда совпадает с областью тёмных пикселей. Белый лист на белом фоне, несколько объектов, тени, чёрная рамка и фотографии с белыми краями могут дать ошибку. Подбирай порог и проверяй подсветку. Для многопредметных сканов или перспективы потребуется другой алгоритм. Подсветку реализуем в ScanProcessor.</div><h3>Проверка результата</h3><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code13">Копировать</button><pre class="code scroll" id="code13">dotnet build &quot;$CORE_DIR&quot;</pre></div><p><b>Ожидается:</b> Сборка без ошибок. На синтетическом прямоугольнике с наклоном +12° аналогичный алгоритм в Python OpenCV дал около 11,98°; на C# ещё требуется самопроверка.</p><p>После проверки, если хочешь зафиксировать этап:</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code14">Копировать</button><pre class="code scroll" id="code14">git status
+git add $CORE_DIR
+git commit -m &quot;Implement contour detection&quot;</pre></div><h3>Контрольные вопросы</h3><ul><li>Почему используем BinaryInv?</li><li>Что именно делает морфологическое замыкание?</li><li>Как базовый класс реализует полиморфизм?</li></ul></section><section id="m6"><h2><span class="num">6</span>Геометрия: горизонтальное выравнивание, центровка, обрезка и ±90°</h2><p>Координаты OpenCV: X вправо, Y вниз. Для грани A(x₁,y₁) → B(x₂,y₂) вычисляем α = atan2(y₂−y₁, x₂−x₁) × 180/π. Нормализуем к [−45°,45°), потому что задача — убрать небольшой перекос, а не угадать, где верх документа. В этой системе положительный α — наклон по часовой стрелке, а матрица OpenCV с положительным α поворачивает против часовой стрелки. Поэтому не ставим лишний минус.</p><div class="formula">x′ = cos(α)·x + sin(α)·y + tₓ<br>y′ = −sin(α)·x + cos(α)·y + tᵧ</div><p>Это аффинное преобразование: матрица 2×3. Для грани, наклонённой на +12°, вектор (cos 12°, sin 12°) после поворота станет (1,0). Сначала вычисляем повёрнутые углы холста и найденного прямоугольника. Для выравнивания без обрезки строим расширенный холст так, чтобы не обрезать углы скана. Центрирование: tₓ = (W′−1)/2 − C′ₓ; tᵧ = (H′−1)/2 − C′ᵧ. W′, H′ — размер выходного холста. При центровке допускается потеря части внешнего пустого фона; полезный найденный прямоугольник должен поместиться.</p><p>Обрезка выполняется по ограничивающему прямоугольнику после выравнивания. N положительное — оставить рамку, N отрицательное — подрезать внутрь, N=0 — по найденным границам. Размер: W′ = ceil(xmax) − floor(xmin) + 1 + 2N; аналогично H′. При включённой обрезке центрирование по сути определяется самим симметричным кадром; Center не создаёт отдельного перемещения. Если Align выключен, кадр охватывает наклонённый объект по осям X/Y, а не вырезает многоугольник. Внешние недостающие пиксели заполняются белым.</p><p>Preview и Full используют одинаковый GeometryPlan. Для preview преобразуем матрицу между системами координат P (из оригинала в рабочую копию) и D (из результата в экранный размер): A_preview = D · A · P⁻¹. Это позволяет вводить N в пикселях исходного изображения, не пересчитывая его вручную при каждом масштабе. Финальный WarpAffine выполняется один раз над оригиналом, затем точный поворот на 90/180/270 через Cv2.Rotate. Ручной поворот меняет ориентацию, а не автоугол.</p><div class="where where-file">Файл · ScanAligner.Core/GeometryPlan.cs</div><div class="codewrap"><span class="lang">csharp</span><button type="button" class="copybtn" data-copy="code15">Копировать</button><pre class="code scroll" id="code15">using OpenCvSharp;
+
+namespace ScanAligner.Core;
+
+public sealed record GeometryPlan(double C, double S, double Tx, double Ty,
+    int Width, int Height, int QuarterTurns)
+{
+    public static GeometryPlan Create(int width, int height, ContourResult? contour,
+        ProcessingSettings settings)
+    {
+        settings.Validate();
+        if (contour is null &amp;&amp; (settings.Align || settings.Center || settings.Crop))
+            throw new InvalidOperationException(&quot;Контур не найден. Измени порог или отключи эффекты, требующие контура.&quot;);
+
+        double radians = (settings.Align ? contour!.Angle : 0) * Math.PI / 180;
+        double c = Math.Cos(radians), s = Math.Sin(radians);
+        (double X, double Y) Rotate(double x, double y) =&gt; (c * x + s * y, -s * x + c * y);
+        var canvas = new[] { Rotate(0, 0), Rotate(width - 1, 0),
+            Rotate(width - 1, height - 1), Rotate(0, height - 1) };
+        var subject = contour?.Corners.Select(p =&gt; Rotate(p.X, p.Y)).ToArray() ?? canvas;
+        var center = contour is null ? Rotate((width - 1) / 2.0, (height - 1) / 2.0)
+            : Rotate(contour.Center.X, contour.Center.Y);
+
+        double minX = canvas.Min(p =&gt; p.X), maxX = canvas.Max(p =&gt; p.X);
+        double minY = canvas.Min(p =&gt; p.Y), maxY = canvas.Max(p =&gt; p.Y);
+        int w, h;
+        double tx, ty;
+        if (settings.Crop)
+        {
+            // Положительный N оставляет рамку, отрицательный N режет внутрь.
+            minX = Math.Floor(subject.Min(p =&gt; p.X)) - settings.Margin;
+            maxX = Math.Ceiling(subject.Max(p =&gt; p.X)) + settings.Margin;
+            minY = Math.Floor(subject.Min(p =&gt; p.Y)) - settings.Margin;
+            maxY = Math.Ceiling(subject.Max(p =&gt; p.Y)) + settings.Margin;
+            w = checked((int)(maxX - minX + 1));
+            h = checked((int)(maxY - minY + 1));
+            tx = -minX; ty = -minY;
+        }
+        else if (settings.Center)
+        {
+            // Сохраняем не меньше размера повёрнутого холста и вмещаем объект.
+            double rx = subject.Max(p =&gt; Math.Abs(p.X - center.X));
+            double ry = subject.Max(p =&gt; Math.Abs(p.Y - center.Y));
+            w = checked((int)Math.Ceiling(Math.Max(maxX - minX, 2 * rx)) + 1);
+            h = checked((int)Math.Ceiling(Math.Max(maxY - minY, 2 * ry)) + 1);
+            tx = (w - 1) / 2.0 - center.X;
+            ty = (h - 1) / 2.0 - center.Y;
+        }
+        else
+        {
+            w = checked((int)Math.Ceiling(maxX - minX) + 1);
+            h = checked((int)Math.Ceiling(maxY - minY) + 1);
+            tx = -minX; ty = -minY;
+        }
+        ImageDocument.CheckSize(w, h);
+        return new GeometryPlan(c, s, tx, ty, w, h, settings.QuarterTurns);
+    }
+
+    internal Mat Render(Mat source, int originalWidth, int originalHeight, bool preview)
+    {
+        // A maps original pixel centres to final pixel centres. For preview use D*A*inverse(P).
+        double sx = (double)source.Cols / originalWidth, sy = (double)source.Rows / originalHeight;
+        double scale = preview ? Math.Min(1.0, (double)ImageDocument.PreviewSide / Math.Max(Width, Height)) : 1;
+        int w = Math.Max(1, (int)Math.Round(Width * scale));
+        int h = Math.Max(1, (int)Math.Round(Height * scale));
+        double dx = (double)w / Width, dy = (double)h / Height;
+        double ox = 0.5 / sx - 0.5, oy = 0.5 / sy - 0.5;
+        using var matrix = new Mat(2, 3, MatType.CV_64FC1);
+        matrix.Set&lt;double&gt;(0, 0, dx * C / sx);
+        matrix.Set&lt;double&gt;(0, 1, dx * S / sy);
+        matrix.Set&lt;double&gt;(0, 2, dx * (C * ox + S * oy + Tx + 0.5) - 0.5);
+        matrix.Set&lt;double&gt;(1, 0, -dy * S / sx);
+        matrix.Set&lt;double&gt;(1, 1, dy * C / sy);
+        matrix.Set&lt;double&gt;(1, 2, dy * (-S * ox + C * oy + Ty + 0.5) - 0.5);
+        var warped = new Mat();
+        double white = source.ElemSize1() == 2 ? 65535 : 255;
+        try
+        {
+            Cv2.WarpAffine(source, warped, matrix, new Size(w, h), InterpolationFlags.Linear,
+                BorderTypes.Constant, new Scalar(white, white, white, white));
+        }
+        catch { warped.Dispose(); throw; }
+        if (QuarterTurns == 0) return warped;
+        var rotated = new Mat();
+        try
+        {
+            Cv2.Rotate(warped, rotated, QuarterTurns switch
+            {
+                1 =&gt; RotateFlags.Rotate90Clockwise,
+                2 =&gt; RotateFlags.Rotate180,
+                3 =&gt; RotateFlags.Rotate90Counterclockwise,
+                _ =&gt; throw new ArgumentOutOfRangeException(nameof(QuarterTurns))
+            });
+            return rotated;
+        }
+        catch { rotated.Dispose(); throw; }
+        finally { warped.Dispose(); }
+    }
+}</pre></div><div class="tablewrap"><table><thead><tr><th>Часть</th><th>Зачем</th></tr></thead><tbody><tr><td>C, S, Tx, Ty</td><td>Коэффициенты поворота и смещения</td></tr><tr><td>Create</td><td>Рассчитывает размеры и матрицу; не создаёт большое изображение</td></tr><tr><td>canvas, subject</td><td>Массивы углов всего скана и полезного объекта</td></tr><tr><td>Math.Floor / Ceiling</td><td>Округление границ наружу</td></tr><tr><td>Render</td><td>Собирает матрицу 2×3 и выполняет WarpAffine</td></tr><tr><td>QuarterTurns switch</td><td>Выбирает точное преобразование без дополнительной интерполяции</td></tr><tr><td>BorderTypes.Constant</td><td>Заполняет недостающие участки белым</td></tr><tr><td>checked / CheckSize</td><td>Отказ от неправильной или чрезмерно большой обрезки</td></tr></tbody></table></div><div class="call warn"><b>Важно</b>При произвольном угле Linear интерполирует значения соседей. Даже при одной центровке субпиксельное смещение может вызвать интерполяцию. Это не уменьшение разрешения и не JPEG-сжатие, но не идентичность всех пикселей. 90° через Rotate — перестановка пикселей результата. Оценённый контур неточен на несколько исходных пикселей, особенно при сильном уменьшении.</div><h3>Проверка результата</h3><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code16">Копировать</button><pre class="code scroll" id="code16">dotnet build &quot;$CORE_DIR&quot;</pre></div><p><b>Ожидается:</b> Геометрия компилируется. В дальнейшем SelfTest проверит +12°, центр, размеры кадра и точный 90°.</p><p>После проверки, если хочешь зафиксировать этап:</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code17">Копировать</button><pre class="code scroll" id="code17">git status
+git add $CORE_DIR
+git commit -m &quot;Implement geometry and rotation&quot;</pre></div><h3>Контрольные вопросы</h3><ul><li>Почему в формуле y′ стоит −sin(α)?</li><li>Что будет при N=−10?</li><li>Почему сначала выравниваем, а затем делаем поворот на 90°?</li></ul></section><section id="m7"><h2><span class="num">7</span>Конвейер обработки, подсветка, PNG/TIFF</h2><p>ScanProcessor — единая точка входа для App. Analyze выбирает стратегию, Preview создаёт две маленькие PNG-картинки для UI, RenderFull возвращает полноразмерный Mat. Визуальная подсветка строится только на отдельной матрице overlay: зелёная линия — контур, синяя — охватывающий прямоугольник, красная точка — центр. При неудачном поиске выводим сообщение, а не обрезаем случайную область. Если отключены Align, Center, Crop, ручной поворот возможен без найденного контура.</p><div class="where where-file">Файл · ScanAligner.Core/ScanProcessor.cs</div><div class="codewrap"><span class="lang">csharp</span><button type="button" class="copybtn" data-copy="code18">Копировать</button><pre class="code scroll" id="code18">using OpenCvSharp;
+
+namespace ScanAligner.Core;
+
+public sealed record PreviewResult(byte[] OriginalPng, byte[]? ResultPng, string Status);
+
+public sealed class ScanProcessor
+{
+    public ContourResult? Analyze(ImageDocument doc, ProcessingSettings settings)
+    {
+        settings.Validate();
+        IContourDetector detector = settings.Mode == DetectionMode.Automatic
+            ? new AutomaticContourDetector() : new ManualContourDetector();
+        return detector.Detect(doc, settings);
+    }
+
+    public PreviewResult Preview(ImageDocument doc, ProcessingSettings settings)
+    {
+        var contour = Analyze(doc, settings);
+        using var overlay = new Mat();
+        if (doc.Preview.Channels() == 1) Cv2.CvtColor(doc.Preview, overlay, ColorConversionCodes.GRAY2BGR);
+        else if (doc.Preview.Channels() == 4) Cv2.CvtColor(doc.Preview, overlay, ColorConversionCodes.BGRA2BGR);
+        else doc.Preview.CopyTo(overlay);
+        if (contour is not null &amp;&amp; settings.ShowContour)
+        {
+            Point Map(Point2f p) =&gt; new(
+                (int)Math.Round((p.X + 0.5) * overlay.Cols / doc.Width - 0.5),
+                (int)Math.Round((p.Y + 0.5) * overlay.Rows / doc.Height - 0.5));
+            void Draw(Point2f[] points, Scalar color)
+            {
+                for (int i = 0; i &lt; points.Length; i++)
+                    Cv2.Line(overlay, Map(points[i]), Map(points[(i + 1) % points.Length]), color, 2);
+            }
+            Draw(contour.Outline, new Scalar(0, 200, 0));
+            Draw(contour.Corners, new Scalar(255, 100, 0));
+            Cv2.Circle(overlay, Map(contour.Center), 5, new Scalar(0, 0, 255), -1);
+        }
+        byte[] original = Png(overlay);
+        if (contour is null &amp;&amp; (settings.Align || settings.Center || settings.Crop))
+            return new PreviewResult(original, null, &quot;Контур не найден. Измени режим/порог.&quot;);
+        var plan = GeometryPlan.Create(doc.Width, doc.Height, contour, settings);
+        using var result = plan.Render(doc.Preview, doc.Width, doc.Height, true);
+        int w = settings.QuarterTurns % 2 == 0 ? plan.Width : plan.Height;
+        int h = settings.QuarterTurns % 2 == 0 ? plan.Height : plan.Width;
+        string angle = contour is null ? &quot;нет контура&quot; : $&quot;угол {contour.Angle:F2}°&quot;;
+        return new PreviewResult(original, Png(result),
+            $&quot;{doc.Width}×{doc.Height} → {w}×{h}; {doc.PixelType}; {angle}; поворот {settings.QuarterTurns * 90}°&quot;);
+    }
+
+    public Mat RenderFull(ImageDocument doc, ProcessingSettings settings)
+    {
+        var contour = Analyze(doc, settings);
+        var plan = GeometryPlan.Create(doc.Width, doc.Height, contour, settings);
+        return plan.Render(doc.Original, doc.Width, doc.Height, false);
+    }
+
+    public static byte[] Png(Mat image)
+    {
+        Cv2.ImEncode(&quot;.png&quot;, image, out byte[] bytes);
+        if (bytes is null || bytes.Length == 0)
+            throw new IOException(&quot;Не удалось закодировать PNG.&quot;);
+        return bytes;
+    }
+
+    public byte[] ClipboardPng(ImageDocument doc, ProcessingSettings settings)
+    {
+        using var full = RenderFull(doc, settings);
+        using var display = ImageDocument.To8Bit(full);
+        return Png(display);
+    }
+
+    public void Export(ImageDocument doc, ProcessingSettings settings, string path)
+    {
+        using var full = RenderFull(doc, settings);
+        SaveNew(full, path);
+    }
+
+    public static void SaveNew(Mat image, string path)
+    {
+        path = Path.GetFullPath(path);
+        string ext = Path.GetExtension(path).ToLowerInvariant();
+        if (ext is not (&quot;.png&quot; or &quot;.tif&quot; or &quot;.tiff&quot;))
+            throw new ArgumentException(&quot;Экспорт без потерь: PNG или TIFF.&quot;);
+        if (File.Exists(path)) throw new IOException(&quot;Файл уже существует. Выбери новое имя.&quot;);
+        string temp = Path.Combine(Path.GetDirectoryName(path)!, $&quot;.scan-{Guid.NewGuid():N}{ext}&quot;);
+        try
+        {
+            // TIFF compression=1 означает отсутствие сжатия (без потерь).
+            var ok = ext == &quot;.png&quot; ? Cv2.ImWrite(temp, image)
+                : Cv2.ImWrite(temp, image, new ImageEncodingParam(ImwriteFlags.TiffCompression, 1));
+            if (!ok) throw new IOException(&quot;Не удалось записать изображение.&quot;);
+            File.Move(temp, path, overwrite: false);
+        }
+        finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+}</pre></div><div class="tablewrap"><table><thead><tr><th>Метод</th><th>Результат и владение ресурсом</th></tr></thead><tbody><tr><td>Analyze</td><td>ContourResult?; без большого растра</td></tr><tr><td>Preview</td><td>Два byte[] с PNG и статус. Если контур не найден, второй массив может быть null</td></tr><tr><td>RenderFull</td><td>Mat — вызывающий код обязан Dispose</td></tr><tr><td>Png</td><td>Кодирование Mat в байты; не меняет исходный Mat</td></tr><tr><td>ClipboardPng</td><td>Полноразмерная копия в 8 бит для буфера</td></tr><tr><td>Export / SaveNew</td><td>Сохранение PNG или несжатого TIFF под новым именем</td></tr></tbody></table></div><p>Экспорт идёт непосредственно из полноразмерной матрицы, а не из Preview. PNG использует сжатие без потерь, TIFF в примере записывается без сжатия (файл может быть большим). Для исходного JPEG повторного JPEG-сжатия нет. Выбираем новое имя; File.Move с overwrite:false запрещает заменять любой существующий файл, включая оригинал. Временный файл создаётся только в рамках явной операции экспорта, а не при интерактивной обработке.</p><div class="call warn"><b>Важно</b>Гарантия качества ограничена пикселями после геометрического преобразования. В файле сохраняем 8/16 бит и исходный масштаб пикселей, но не переносим DPI, ICC, EXIF и остальные метаданные автоматически. Буфер Avalonia — 8 бит, поэтому для 16-битных сканов полноценный архивный результат — PNG/TIFF на диске. Многостраничный TIFF не входит в базовую реализацию.</div><h3>Проверка результата</h3><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code19">Копировать</button><pre class="code scroll" id="code19">dotnet build &quot;$CORE_DIR&quot;</pre></div><p><b>Ожидается:</b> Сборка без ошибок. Пиксельные проверки экспорта выполнятся в SelfTest.</p><p>После проверки, если хочешь зафиксировать этап:</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code20">Копировать</button><pre class="code scroll" id="code20">git status
+git add $CORE_DIR
+git commit -m &quot;Add image processing and export&quot;</pre></div><h3>Контрольные вопросы</h3><ul><li>Чем отличается Preview от RenderFull?</li><li>Зачем ImEncode, если существует ImWrite?</li><li>Почему нельзя экспортировать изображение с зелёным контуром?</li></ul></section><section id="m8"><h2><span class="num">8</span>Состояние проекта: JSON рядом со сканом</h2><p>JSON хранит значения настроек, а не пиксели. Для scan.tiff создаём scan.tiff.json. При загрузке сверяем версию формата, имя и размеры исходника, проверяем диапазоны и повторно применяем эффекты к оригиналу. Автоматический угол вычисляется повторно из тех же параметров и изображения; ручной поворот хранится явно. Имя и размеры не являются криптографической проверкой идентичности — замену скана того же размера не обнаружим.</p><div class="where where-file">Файл · ScanAligner.Core/ProjectState.cs</div><div class="codewrap"><span class="lang">csharp</span><button type="button" class="copybtn" data-copy="code21">Копировать</button><pre class="code scroll" id="code21">using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace ScanAligner.Core;
+
+public sealed record ProjectState(int Version, string ImageName, int Width, int Height,
+    ProcessingSettings Settings);
+
+public static class StateStore
+{
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() }
+    };
+
+    public static string PathFor(ImageDocument doc) =&gt; doc.FilePath + &quot;.json&quot;;
+
+    public static void Save(ImageDocument doc, ProcessingSettings settings)
+    {
+        settings.Validate();
+        var state = new ProjectState(1, Path.GetFileName(doc.FilePath), doc.Width, doc.Height, settings);
+        string path = PathFor(doc), temp = path + &quot;.&quot; + Guid.NewGuid().ToString(&quot;N&quot;) + &quot;.tmp&quot;;
+        try
+        {
+            File.WriteAllText(temp, JsonSerializer.Serialize(state, Options));
+            File.Move(temp, path, overwrite: true);
+        }
+        finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+
+    public static ProcessingSettings Load(ImageDocument doc)
+    {
+        var state = JsonSerializer.Deserialize&lt;ProjectState&gt;(File.ReadAllText(PathFor(doc)), Options)
+            ?? throw new InvalidDataException(&quot;Пустое состояние.&quot;);
+        if (state.Version != 1 || state.ImageName != Path.GetFileName(doc.FilePath) ||
+            state.Width != doc.Width || state.Height != doc.Height || state.Settings is null)
+            throw new InvalidDataException(&quot;JSON относится к другому изображению или версии.&quot;);
+        state.Settings.Validate();
+        return state.Settings;
+    }
+}</pre></div><div class="where where-info">Пример данных — вручную создавать не нужно</div><div class="codewrap"><span class="lang">json</span><button type="button" class="copybtn" data-copy="code22">Копировать</button><pre class="code scroll" id="code22">{
+  &quot;Version&quot;: 1,
+  &quot;ImageName&quot;: &quot;scan.png&quot;,
+  &quot;Width&quot;: 900,
+  &quot;Height&quot;: 600,
+  &quot;Settings&quot;: {
+    &quot;Mode&quot;: &quot;Manual&quot;, &quot;Threshold&quot;: 235,
+    &quot;Align&quot;: true, &quot;Center&quot;: true, &quot;Crop&quot;: true,
+    &quot;ShowContour&quot;: true, &quot;Margin&quot;: 20, &quot;QuarterTurns&quot;: 1
+  }
+}</pre></div><p>Сериализация = преобразование объекта в текст, десериализация = обратно. JsonStringEnumConverter хранит читаемое имя режима. Запись сначала во временный JSON и затем перемещение уменьшает риск получить частично записанный файл. JSON состояния можно перезаписывать осознанно кнопкой «Сохранить JSON»; исходная картинка не меняется.</p><h3>Проверка результата</h3><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code23">Копировать</button><pre class="code scroll" id="code23">dotnet build &quot;$CORE_DIR&quot;</pre></div><p><b>Ожидается:</b> Библиотека Core готова к интеграции с App.</p><p>После проверки, если хочешь зафиксировать этап:</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code24">Копировать</button><pre class="code scroll" id="code24">git status
+git add $CORE_DIR
+git commit -m &quot;Add JSON state storage&quot;</pre></div><h3>Контрольные вопросы</h3><ul><li>Зачем Version?</li><li>Почему нет пикселей в JSON?</li><li>Как восстанавливается ручной поворот?</li></ul></section><section id="m9"><h2><span class="num">9</span>Командная строка и встроенное тестирование</h2><p>Теперь переходим в App. Точка входа Main(string[] args) решает, запускать ли Avalonia. GUI по умолчанию; первый аргумент — путь к скану; --cli — обработка без окна; --help — справка; --self-test — проверки. STAThread важен для desktop-интеграции, особенно Windows. Код возврата 0 — успех, 1 — ошибка, которую можно увидеть через echo $?.</p><div class="call warn"><b>Важно</b>Сначала создай Cli.cs и SelfTest.cs, затем замени Program.cs целиком. Эти три файла взаимосвязаны; не собирай между их добавлением. Старые App.axaml и MainWindow из шаблона пока сохраняем. Если исходный шаблон имеет дополнительные обязательные настройки AppBuilder, обсуди их с Codex, не добавляй новую зависимость автоматически.</div><div class="where where-file">Файл · ScanAligner.App/Cli.cs</div><div class="codewrap"><span class="lang">csharp</span><button type="button" class="copybtn" data-copy="code25">Копировать</button><pre class="code scroll" id="code25">using System.Globalization;
+using ScanAligner.Core;
+
+namespace ScanAligner.App;
+
+internal static class Cli
+{
+    public const string Help = &quot;&quot;&quot;
+        ScanAligner — обработка сканов
+        GUI: ScanAligner [путь-к-скану]
+        CLI: ScanAligner --cli &lt;скан&gt; --output &lt;новый.png|новый.tiff&gt; [параметры]
+          --mode auto|manual     режим обнаружения
+          --threshold 235       порог 1–254 (для manual)
+          --align / --no-align   горизонтальное выравнивание
+          --center / --no-center центровка
+          --crop / --no-crop     обрезка по прямоугольнику
+          --margin N            отступ от контура в исходных px (-10000..10000)
+          --rotate 0|90|180|270 ручной поворот по часовой стрелке
+          --load-state          загрузить JSON перед применением флагов
+          --save-state          сохранить настройки в JSON после экспорта
+          --self-test           встроенные проверки (без GUI)
+          --help                эта справка
+        GUI: Ctrl/Cmd+O открыть; S сохранить JSON; L загрузить JSON;
+        E экспорт; C копировать; R повернуть +90°; F1 справка.
+        &quot;&quot;&quot;;
+
+    public static int Run(string[] args)
+    {
+        if (args.Length &lt; 2) throw new ArgumentException(&quot;После --cli укажи путь к скану.&quot;);
+        using var doc = ImageDocument.Open(args[1]);
+        var settings = args.Skip(2).Contains(&quot;--load-state&quot;) ? StateStore.Load(doc) : new ProcessingSettings();
+        string? output = null;
+        bool save = false;
+        for (int i = 2; i &lt; args.Length; i++)
+        {
+            string Next() =&gt; ++i &lt; args.Length ? args[i] : throw new ArgumentException(&quot;Не хватает значения параметра.&quot;);
+            int Number() =&gt; int.Parse(Next(), CultureInfo.InvariantCulture);
+            switch (args[i])
+            {
+                case &quot;--output&quot;: output = Next(); break;
+                case &quot;--mode&quot;: settings = settings with { Mode = Next() switch
+                    { &quot;auto&quot; =&gt; DetectionMode.Automatic, &quot;manual&quot; =&gt; DetectionMode.Manual,
+                        _ =&gt; throw new ArgumentException(&quot;Режим: auto или manual.&quot;) } }; break;
+                case &quot;--threshold&quot;: settings = settings with { Threshold = Number() }; break;
+                case &quot;--align&quot;: settings = settings with { Align = true }; break;
+                case &quot;--no-align&quot;: settings = settings with { Align = false }; break;
+                case &quot;--center&quot;: settings = settings with { Center = true }; break;
+                case &quot;--no-center&quot;: settings = settings with { Center = false }; break;
+                case &quot;--crop&quot;: settings = settings with { Crop = true }; break;
+                case &quot;--no-crop&quot;: settings = settings with { Crop = false }; break;
+                case &quot;--margin&quot;: settings = settings with { Margin = Number() }; break;
+                case &quot;--rotate&quot;:
+                    int angle = Number();
+                    if (angle is not (0 or 90 or 180 or 270)) throw new ArgumentException(&quot;Поворот: 0, 90, 180, 270.&quot;);
+                    settings = settings with { QuarterTurns = angle / 90 }; break;
+                case &quot;--load-state&quot;: break;
+                case &quot;--save-state&quot;: save = true; break;
+                default: throw new ArgumentException($&quot;Неизвестный параметр: {args[i]}&quot;);
+            }
+        }
+        settings.Validate();
+        if (output is null) throw new ArgumentException(&quot;Укажи --output и новое имя файла.&quot;);
+        new ScanProcessor().Export(doc, settings, output);
+        if (save) StateStore.Save(doc, settings);
+        Console.WriteLine($&quot;Готово: {Path.GetFullPath(output)}&quot;);
+        return 0;
+    }
+}</pre></div><div class="where where-file">Файл · ScanAligner.App/SelfTest.cs</div><div class="codewrap"><span class="lang">csharp</span><button type="button" class="copybtn" data-copy="code26">Копировать</button><pre class="code scroll" id="code26">using System.Security.Cryptography;
+using OpenCvSharp;
+using ScanAligner.Core;
+
+namespace ScanAligner.App;
+
+internal static class SelfTest
+{
+    private static void Check(bool ok, string name)
+    {
+        if (!ok) throw new InvalidOperationException(&quot;FAIL: &quot; + name);
+        Console.WriteLine(&quot;PASS: &quot; + name);
+    }
+
+    public static int Run()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), &quot;scan-test-&quot; + Guid.NewGuid().ToString(&quot;N&quot;));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            using var smoke = new Mat(10, 10, MatType.CV_8UC1, new Scalar(255));
+            Check(Cv2.CountNonZero(smoke) == 100, &quot;OpenCV native&quot;);
+            string path = Path.Combine(dir, &quot;scan.png&quot;);
+            using var image = new Mat(600, 900, MatType.CV_8UC3, new Scalar(242, 242, 242));
+            var rectangle = new RotatedRect(new Point2f(360, 250), new Size2f(420, 240), 12);
+            var corners = rectangle.Points().Select(p =&gt; new Point((int)Math.Round(p.X), (int)Math.Round(p.Y))).ToArray();
+            Cv2.FillConvexPoly(image, corners, new Scalar(50, 100, 160));
+            ScanProcessor.SaveNew(image, path);
+            byte[] hash = SHA256.HashData(File.ReadAllBytes(path));
+            using var doc = ImageDocument.Open(path);
+            var processor = new ScanProcessor();
+            var settings = new ProcessingSettings();
+            var contour = processor.Analyze(doc, settings) ?? throw new Exception(&quot;Контур не найден.&quot;);
+            Check(Math.Abs(contour.Angle - 12) &lt; 2, &quot;angle +12°&quot;);
+            Check(Math.Abs(contour.Center.X - 360) &lt; 4 &amp;&amp; Math.Abs(contour.Center.Y - 250) &lt; 4, &quot;detected centre&quot;);
+            var plan = GeometryPlan.Create(doc.Width, doc.Height, contour, settings);
+            Check(Math.Abs(plan.C * contour.Center.X + plan.S * contour.Center.Y + plan.Tx - (plan.Width - 1) / 2.0) &lt; 1e-6, &quot;centering X&quot;);
+            Check(Math.Abs(-plan.S * contour.Center.X + plan.C * contour.Center.Y + plan.Ty - (plan.Height - 1) / 2.0) &lt; 1e-6, &quot;centering Y&quot;);
+            var crop = settings with { Crop = true };
+            var a = GeometryPlan.Create(doc.Width, doc.Height, contour, crop);
+            var b = GeometryPlan.Create(doc.Width, doc.Height, contour, crop with { Margin = 10 });
+            Check(b.Width == a.Width + 20 &amp;&amp; b.Height == a.Height + 20, &quot;crop +10 px&quot;);
+            using var aligned = processor.RenderFull(doc, crop);
+            using var turned = processor.RenderFull(doc, crop with { QuarterTurns = 1 });
+            using var expected = new Mat();
+            Cv2.Rotate(aligned, expected, RotateFlags.Rotate90Clockwise);
+            Check(turned.Cols == aligned.Rows &amp;&amp; turned.Rows == aligned.Cols &amp;&amp; Cv2.Norm(turned, expected, NormTypes.Inf) == 0, &quot;90° exact pixel permutation&quot;);
+            var saved = crop with { QuarterTurns = 3, Margin = 10 };
+            StateStore.Save(doc, saved);
+            Check(StateStore.Load(doc) == saved, &quot;JSON round-trip&quot;);
+            string output = Path.Combine(dir, &quot;result.png&quot;);
+            processor.Export(doc, crop, output);
+            using var reread = Cv2.ImRead(output, ImreadModes.Unchanged);
+            Check(Cv2.Norm(aligned, reread, NormTypes.Inf) == 0, &quot;PNG lossless encoding&quot;);
+            bool rejected = false;
+            try { processor.Export(doc, crop, path); } catch (IOException) { rejected = true; }
+            Check(rejected &amp;&amp; hash.SequenceEqual(SHA256.HashData(File.ReadAllBytes(path))), &quot;source unchanged; overwrite refused&quot;);
+            using var deep = new Mat(30, 40, MatType.CV_16UC1, new Scalar(40000));
+            string tiff = Path.Combine(dir, &quot;deep.tiff&quot;);
+            ScanProcessor.SaveNew(deep, tiff);
+            using var decoded = Cv2.ImRead(tiff, ImreadModes.Unchanged);
+            Check(decoded.Type() == deep.Type() &amp;&amp; Cv2.Norm(deep, decoded, NormTypes.Inf) == 0, &quot;16-bit TIFF&quot;);
+            string blankPath = Path.Combine(dir, &quot;blank.png&quot;);
+            using var blank = new Mat(100, 100, MatType.CV_8UC1, new Scalar(245));
+            ScanProcessor.SaveNew(blank, blankPath);
+            using var blankDoc = ImageDocument.Open(blankPath);
+            Check(processor.Analyze(blankDoc, settings) is null, &quot;blank scan rejected&quot;);
+            Console.WriteLine(&quot;SELF-TEST OK&quot;);
+            return 0;
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+}</pre></div><div class="where where-file">Файл · ScanAligner.App/Program.cs</div><div class="codewrap"><span class="lang">csharp</span><button type="button" class="copybtn" data-copy="code27">Копировать</button><pre class="code scroll" id="code27">using Avalonia;
+using ScanAligner.Core;
+
+namespace ScanAligner.App;
+
+internal static class Program
+{
+    internal static string? StartupPath { get; private set; }
+
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        // До первого обращения к OpenCV. Можно задать меньший лимит снаружи.
+        if (Environment.GetEnvironmentVariable(&quot;OPENCV_IO_MAX_IMAGE_PIXELS&quot;) is null)
+            Environment.SetEnvironmentVariable(&quot;OPENCV_IO_MAX_IMAGE_PIXELS&quot;, ImageDocument.MaxPixels.ToString());
+        try
+        {
+            if (args.Length == 1 &amp;&amp; args[0] == &quot;--help&quot;) { Console.WriteLine(Cli.Help); return 0; }
+            if (args.Length == 1 &amp;&amp; args[0] == &quot;--self-test&quot;) return SelfTest.Run();
+            if (args.Length &gt; 0 &amp;&amp; args[0] == &quot;--cli&quot;) return Cli.Run(args);
+            if (args.Length &gt; 1 || (args.Length == 1 &amp;&amp; args[0].StartsWith(&quot;--&quot;)))
+                throw new ArgumentException(&quot;Неверные аргументы. Используй --help.&quot;);
+            StartupPath = args.Length == 1 ? args[0] : null;
+            BuildAvaloniaApp().StartWithClassicDesktopLifetime(Array.Empty&lt;string&gt;());
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex.Message);
+            return 1;
+        }
+    }
+
+    public static AppBuilder BuildAvaloniaApp() =&gt; AppBuilder.Configure&lt;App&gt;()
+        .UsePlatformDetect().LogToTrace();
+}</pre></div><div class="tablewrap"><table><thead><tr><th>Файл</th><th>Объяснение</th></tr></thead><tbody><tr><td>Cli.cs</td><td>Парсит аргументы вручную, без сторонней библиотеки; record with изменяет настройки; --load-state сначала загружает JSON, последующие флаги имеют приоритет</td></tr><tr><td>SelfTest.cs</td><td>Создаёт синтетический скан, проверяет угол, центр, N, поворот, JSON, PNG/TIFF, неизменность оригинала, пустой скан; использует временную папку и удаляет только собственные тестовые данные</td></tr><tr><td>Program.cs</td><td>Выбирает режим и обрабатывает исключения; GUI запускает только после проверки аргументов</td></tr></tbody></table></div><p>SelfTest не заменяет проверку на реальных сканах. Это небольшой встроенный тестовый набор без xUnit. Он печатает PASS для каждого утверждения, при первом FAIL прерывает работу. В тесте синтетический цветной прямоугольник на светлом фоне создан через FillConvexPoly; ожидаемый наклон 12° и центр (360,250). Сравнение NormTypes.Inf == 0 проверяет полное совпадение пикселей двух матриц.</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code28">Копировать</button><pre class="code scroll" id="code28">dotnet build &quot;$SLN&quot;
+dotnet run --project &quot;$APP_DIR&quot; -- --self-test
+echo $?
+dotnet run --project &quot;$APP_DIR&quot; -- --help</pre></div><p><b>Ожидается:</b> PASS для всех проверок, SELF-TEST OK и код 0. Если возникает DllNotFoundException или TypeInitializationException — проверь нативный пакет ARM64, совпадение версий и dotnet --info. Если ошибка в коде — передай Codex полное сообщение компилятора и номер модуля.</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code29">Копировать</button><pre class="code scroll" id="code29">ls -lh samples/input
+# Подставь точное существующее имя скана:
+dotnet run --project &quot;$APP_DIR&quot; -- --cli &quot;samples/input/scan.png&quot; \
+  --output &quot;samples/output/scan-aligned.png&quot; --align --center --crop --margin 20 --rotate 90 --save-state
+# Затем повторить с новым выходным именем:
+dotnet run --project &quot;$APP_DIR&quot; -- --cli &quot;samples/input/scan.png&quot; \
+  --load-state --output &quot;samples/output/scan-restored.tiff&quot;</pre></div><p>Если контур не обнаружился, попробуй --mode manual --threshold 235 (или иной порог). Для проверки только ручного поворота: --no-align --no-center --no-crop --rotate 90. Не используй одно и то же выходное имя повторно.</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code30">Копировать</button><pre class="code scroll" id="code30">git status
+git add &quot;$APP_DIR&quot;
+git commit -m &quot;Add command line and self tests&quot;</pre></div><h3>Контрольные вопросы</h3><ul><li>Почему после dotnet run нужно --?</li><li>Как SelfTest доказывает неизменность исходника?</li><li>Почему GUI не нужен для CLI?</li></ul></section><section id="m10"><h2><span class="num">10</span>Avalonia: основы интерфейса и разметка</h2><p>AXAML — декларативное описание визуального дерева. Window — окно, DockPanel закрепляет верхнюю панель и статус, Grid делит окно на столбцы, StackPanel располагает элементы вертикально, Image отображает Bitmap. x:Name позволяет найти элемент из C#, Click связывает кнопку с методом обработчика. Разметка не содержит алгоритмов обработки.</p><div class="mock"><div class="mockbar">ScanAligner — пример интерфейса</div><div class="mocktools">Открыть　Сохранить JSON　Загрузить JSON　Экспорт　Копировать　F1　Тема</div><div class="mockgrid"><div><b>Оригинал / контур</b><div class="mockimg"><div style="transform:rotate(12deg);border:3px solid #188b52;background:#a9c5d3;width:70%;height:55%"></div></div></div><div><b>Результат</b><div class="mockimg"><div style="background:#a9c5d3;width:70%;height:55%"></div></div></div><div><b>Настройки</b><p>Автоматический режим</p><p>☑ Контур<br>☑ Выравнивание<br>☑ Центровка<br>☐ Обрезка</p><p>N: 0 px</p><p>−90°　+90°</p><p>Применить</p></div></div><div class="mocktools">Статус: угол и размеры</div></div><p>Файл App.axaml задаёт тему FluentTheme; App.axaml.cs создаёт главное окно. Главное окно будет показывать исходную уменьшенную картинку с подсветкой и результат рядом. Для изменения порога и флагов нажимаем «Применить»; кнопки поворота обновляют сразу. Экспорт использует текущие настройки, даже если пользователь ещё не нажал «Применить».</p><div class="where where-file">Файл · ScanAligner.App/App.axaml</div><div class="codewrap"><span class="lang">axaml</span><button type="button" class="copybtn" data-copy="code31">Копировать</button><pre class="code scroll" id="code31">&lt;Application xmlns=&quot;https://github.com/avaloniaui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2006/xaml&quot;
+             x:Class=&quot;ScanAligner.App.App&quot; RequestedThemeVariant=&quot;Default&quot;&gt;
+  &lt;Application.Styles&gt;
+    &lt;FluentTheme /&gt;
+  &lt;/Application.Styles&gt;
+&lt;/Application&gt;</pre></div><div class="where where-file">Файл · ScanAligner.App/App.axaml.cs</div><div class="codewrap"><span class="lang">csharp</span><button type="button" class="copybtn" data-copy="code32">Копировать</button><pre class="code scroll" id="code32">using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+
+namespace ScanAligner.App;
+
+public partial class App : Application
+{
+    public override void Initialize() =&gt; AvaloniaXamlLoader.Load(this);
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            desktop.MainWindow = new MainWindow();
+        base.OnFrameworkInitializationCompleted();
+    }
+}</pre></div><div class="where where-file">Файл · ScanAligner.App/MainWindow.axaml</div><div class="codewrap"><span class="lang">axaml</span><button type="button" class="copybtn" data-copy="code33">Копировать</button><pre class="code scroll" id="code33">&lt;Window xmlns=&quot;https://github.com/avaloniaui&quot;
+        xmlns:x=&quot;http://schemas.microsoft.com/winfx/2006/xaml&quot;
+        x:Class=&quot;ScanAligner.App.MainWindow&quot;
+        Title=&quot;ScanAligner&quot; Width=&quot;1180&quot; Height=&quot;750&quot;
+        MinWidth=&quot;760&quot; MinHeight=&quot;500&quot;&gt;
+  &lt;DockPanel Margin=&quot;12&quot;&gt;
+    &lt;TextBlock x:Name=&quot;StatusText&quot; DockPanel.Dock=&quot;Bottom&quot; TextWrapping=&quot;Wrap&quot;
+               Margin=&quot;0,10,0,0&quot; Text=&quot;Откройте изображение.&quot; /&gt;
+    &lt;WrapPanel x:Name=&quot;Toolbar&quot; DockPanel.Dock=&quot;Top&quot; Margin=&quot;0,0,0,12&quot;&gt;
+      &lt;Button Content=&quot;Открыть&quot; Click=&quot;OpenClicked&quot; Margin=&quot;0,0,6,6&quot;/&gt;
+      &lt;Button Content=&quot;Сохранить JSON&quot; Click=&quot;SaveClicked&quot; Margin=&quot;0,0,6,6&quot;/&gt;
+      &lt;Button Content=&quot;Загрузить JSON&quot; Click=&quot;LoadClicked&quot; Margin=&quot;0,0,6,6&quot;/&gt;
+      &lt;Button Content=&quot;Экспорт&quot; Click=&quot;ExportClicked&quot; Margin=&quot;0,0,6,6&quot;/&gt;
+      &lt;Button Content=&quot;Копировать&quot; Click=&quot;CopyClicked&quot; Margin=&quot;0,0,6,6&quot;/&gt;
+      &lt;Button Content=&quot;F1 — справка&quot; Click=&quot;HelpClicked&quot; Margin=&quot;0,0,6,6&quot;/&gt;
+      &lt;Button Content=&quot;Тема&quot; Click=&quot;ThemeClicked&quot; Margin=&quot;0,0,6,6&quot;/&gt;
+    &lt;/WrapPanel&gt;
+    &lt;Grid ColumnDefinitions=&quot;*,*,255&quot;&gt;
+      &lt;Grid Grid.Column=&quot;0&quot; RowDefinitions=&quot;Auto,*&quot; Margin=&quot;0,0,8,0&quot;&gt;
+        &lt;TextBlock Text=&quot;Оригинал / контур&quot; FontWeight=&quot;Bold&quot; Margin=&quot;0,0,0,6&quot;/&gt;
+        &lt;Border Grid.Row=&quot;1&quot; Background=&quot;#777777&quot; Padding=&quot;4&quot;&gt;
+          &lt;Image x:Name=&quot;OriginalImage&quot; Stretch=&quot;Uniform&quot;/&gt;
+        &lt;/Border&gt;
+      &lt;/Grid&gt;
+      &lt;Grid Grid.Column=&quot;1&quot; RowDefinitions=&quot;Auto,*&quot; Margin=&quot;0,0,8,0&quot;&gt;
+        &lt;TextBlock Text=&quot;Результат&quot; FontWeight=&quot;Bold&quot; Margin=&quot;0,0,0,6&quot;/&gt;
+        &lt;Border Grid.Row=&quot;1&quot; Background=&quot;#777777&quot; Padding=&quot;4&quot;&gt;
+          &lt;Image x:Name=&quot;ResultImage&quot; Stretch=&quot;Uniform&quot;/&gt;
+        &lt;/Border&gt;
+      &lt;/Grid&gt;
+      &lt;ScrollViewer Grid.Column=&quot;2&quot;&gt;
+        &lt;StackPanel x:Name=&quot;EffectsPanel&quot; Spacing=&quot;8&quot; Margin=&quot;8,0,0,0&quot;&gt;
+          &lt;TextBlock Text=&quot;Настройки обработки&quot; FontWeight=&quot;Bold&quot;/&gt;
+          &lt;TextBlock Text=&quot;Поиск контура&quot;/&gt;
+          &lt;ComboBox x:Name=&quot;ModeBox&quot; SelectedIndex=&quot;0&quot; HorizontalAlignment=&quot;Stretch&quot;&gt;
+            &lt;ComboBoxItem Content=&quot;Автоматический&quot;/&gt;
+            &lt;ComboBoxItem Content=&quot;Ручной порог&quot;/&gt;
+          &lt;/ComboBox&gt;
+          &lt;TextBlock Text=&quot;Порог (для ручного режима)&quot;/&gt;
+          &lt;NumericUpDown x:Name=&quot;ThresholdBox&quot; Minimum=&quot;1&quot; Maximum=&quot;254&quot; Value=&quot;235&quot; Increment=&quot;1&quot; FormatString=&quot;0&quot;/&gt;
+          &lt;CheckBox x:Name=&quot;ContourBox&quot; Content=&quot;Подсветить контур&quot; IsChecked=&quot;True&quot;/&gt;
+          &lt;CheckBox x:Name=&quot;AlignBox&quot; Content=&quot;Выровнять горизонтально&quot; IsChecked=&quot;True&quot;/&gt;
+          &lt;CheckBox x:Name=&quot;CenterBox&quot; Content=&quot;Центрировать&quot; IsChecked=&quot;True&quot;/&gt;
+          &lt;CheckBox x:Name=&quot;CropBox&quot; Content=&quot;Обрезать по контуру&quot;/&gt;
+          &lt;TextBlock Text=&quot;Отступ N, px (оригинал)&quot;/&gt;
+          &lt;NumericUpDown x:Name=&quot;MarginBox&quot; Minimum=&quot;-10000&quot; Maximum=&quot;10000&quot; Value=&quot;0&quot; Increment=&quot;1&quot; FormatString=&quot;0&quot;/&gt;
+          &lt;TextBlock x:Name=&quot;RotationText&quot; Text=&quot;Поворот: 0°&quot;/&gt;
+          &lt;StackPanel Orientation=&quot;Horizontal&quot; Spacing=&quot;6&quot;&gt;
+            &lt;Button Content=&quot;−90°&quot; Click=&quot;LeftClicked&quot;/&gt;
+            &lt;Button Content=&quot;+90°&quot; Click=&quot;RightClicked&quot;/&gt;
+          &lt;/StackPanel&gt;
+          &lt;Button Content=&quot;Применить&quot; HorizontalAlignment=&quot;Stretch&quot; Click=&quot;ApplyClicked&quot;/&gt;
+          &lt;Button Content=&quot;Сбросить&quot; HorizontalAlignment=&quot;Stretch&quot; Click=&quot;ResetClicked&quot;/&gt;
+          &lt;TextBlock Text=&quot;После изменения параметров нажмите «Применить». Экспорт использует текущие параметры.&quot; TextWrapping=&quot;Wrap&quot; Opacity=&quot;0.75&quot;/&gt;
+        &lt;/StackPanel&gt;
+      &lt;/ScrollViewer&gt;
+    &lt;/Grid&gt;
+  &lt;/DockPanel&gt;
+&lt;/Window&gt;</pre></div><div class="call warn"><b>Важно</b>Не пытайся собрать только эту разметку со старым MainWindow.axaml.cs: новые Click-обработчики появятся в модуле 11. Впиши также Preferences.cs из следующего модуля, после чего выполнится сборка. В старом шаблоне может быть дополнительный AppBuilder/ресурс — адаптация допускается только после чтения фактического файла.</div><h3>Контрольные вопросы</h3><ul><li>Как XML связывает кнопку и метод?</li><li>Почему Image.Stretch=Uniform сохраняет пропорции?</li><li>Зачем два окна предпросмотра, если хранится один оригинал?</li></ul></section><section id="m11"><h2><span class="num">11</span>Avalonia: логика окна, события, фоновые задачи, буфер обмена</h2><p>Основной код окна — координация. Из UI читаем ProcessingSettings, передаём в Core, получаем PNG байты и строим Avalonia Bitmap. В обработчиках событий допустим async void (потому что сигнатура event), но рабочие методы возвращают Task. Task.Run выполняет тяжёлую обработку на пуле потоков; после await выполнение возвращается на UI-поток, где меняем контролы. Не вызываем элементы интерфейса из Task.Run. _busy предотвращает параллельное чтение/освобождение Mat. При закрытии во время операции отменяем закрытие, а не прерываем нативный вызов.</p><div class="where where-file">Файл · ScanAligner.App/Preferences.cs</div><div class="codewrap"><span class="lang">csharp</span><button type="button" class="copybtn" data-copy="code34">Копировать</button><pre class="code scroll" id="code34">using System.Text.Json;
+
+namespace ScanAligner.App;
+
+internal static class Preferences
+{
+    private sealed record UserSettings(string Theme);
+    private static string SettingsPath =&gt; Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), &quot;ScanAligner&quot;, &quot;settings.json&quot;);
+
+    public static string Load()
+    {
+        if (!File.Exists(SettingsPath)) return &quot;System&quot;;
+        var settings = JsonSerializer.Deserialize&lt;UserSettings&gt;(File.ReadAllText(SettingsPath));
+        return settings?.Theme is &quot;Light&quot; or &quot;Dark&quot; ? settings.Theme : &quot;System&quot;;
+    }
+
+    public static void Save(string theme)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
+        File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new UserSettings(theme)));
+    }
+}</pre></div><div class="where where-file">Файл · ScanAligner.App/MainWindow.axaml.cs</div><div class="codewrap"><span class="lang">csharp</span><button type="button" class="copybtn" data-copy="code35">Копировать</button><pre class="code scroll" id="code35">using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
+using Avalonia.Styling;
+using ScanAligner.Core;
+
+namespace ScanAligner.App;
+
+public partial class MainWindow : Window
+{
+    private readonly ScanProcessor _processor = new();
+    private ImageDocument? _document;
+    private Bitmap? _originalBitmap, _resultBitmap, _clipboardBitmap;
+    private int _quarterTurns;
+    private bool _busy;
+    private string _theme = &quot;System&quot;;
+    private static readonly FilePickerFileType ScanFiles = new(&quot;Сканы JPEG / PNG / TIFF&quot;)
+    { Patterns = new[] { &quot;*.jpg&quot;, &quot;*.jpeg&quot;, &quot;*.png&quot;, &quot;*.tif&quot;, &quot;*.tiff&quot;, &quot;*.JPG&quot;, &quot;*.JPEG&quot;, &quot;*.PNG&quot;, &quot;*.TIF&quot;, &quot;*.TIFF&quot; } };
+    private static readonly FilePickerFileType PngFile = new(&quot;PNG&quot;) { Patterns = new[] { &quot;*.png&quot; } };
+    private static readonly FilePickerFileType TiffFile = new(&quot;TIFF&quot;) { Patterns = new[] { &quot;*.tiff&quot;, &quot;*.tif&quot; } };
+    private T Get&lt;T&gt;(string name) where T : Control =&gt; this.FindControl&lt;T&gt;(name)!;
+    private void Status(string text) =&gt; Get&lt;TextBlock&gt;(&quot;StatusText&quot;).Text = text;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        Opened += async (_, _) =&gt;
+        {
+            try { _theme = Preferences.Load(); ApplyTheme(); }
+            catch (Exception ex) { Status(&quot;Настройки темы: &quot; + ex.Message); }
+            if (Program.StartupPath is string path) await RunAsync(() =&gt; OpenPathAsync(path));
+        };
+        Closing += (_, e) =&gt; { if (_busy) e.Cancel = true; };
+        Closed += (_, _) =&gt;
+        {
+            Get&lt;Image&gt;(&quot;OriginalImage&quot;).Source = null;
+            Get&lt;Image&gt;(&quot;ResultImage&quot;).Source = null;
+            _originalBitmap?.Dispose(); _resultBitmap?.Dispose();
+            _document?.Dispose(); _clipboardBitmap?.Dispose();
+        };
+        KeyDown += OnKeyDown;
+    }
+
+    private ProcessingSettings ReadSettings()
+    {
+        int ReadInt(string name)
+        {
+            decimal value = Get&lt;NumericUpDown&gt;(name).Value ?? throw new ArgumentException(&quot;Введите число.&quot;);
+            if (value != decimal.Truncate(value)) throw new ArgumentException(&quot;Введите целое число.&quot;);
+            return checked((int)value);
+        }
+        bool Checked(string name) =&gt; Get&lt;CheckBox&gt;(name).IsChecked == true;
+        var settings = new ProcessingSettings
+        {
+            Mode = Get&lt;ComboBox&gt;(&quot;ModeBox&quot;).SelectedIndex == 1 ? DetectionMode.Manual : DetectionMode.Automatic,
+            Threshold = ReadInt(&quot;ThresholdBox&quot;), Margin = ReadInt(&quot;MarginBox&quot;),
+            Align = Checked(&quot;AlignBox&quot;), Center = Checked(&quot;CenterBox&quot;), Crop = Checked(&quot;CropBox&quot;),
+            ShowContour = Checked(&quot;ContourBox&quot;), QuarterTurns = _quarterTurns
+        };
+        settings.Validate();
+        return settings;
+    }
+
+    private void SetSettings(ProcessingSettings s)
+    {
+        Get&lt;ComboBox&gt;(&quot;ModeBox&quot;).SelectedIndex = s.Mode == DetectionMode.Manual ? 1 : 0;
+        Get&lt;NumericUpDown&gt;(&quot;ThresholdBox&quot;).Value = s.Threshold;
+        Get&lt;NumericUpDown&gt;(&quot;MarginBox&quot;).Value = s.Margin;
+        Get&lt;CheckBox&gt;(&quot;AlignBox&quot;).IsChecked = s.Align;
+        Get&lt;CheckBox&gt;(&quot;CenterBox&quot;).IsChecked = s.Center;
+        Get&lt;CheckBox&gt;(&quot;CropBox&quot;).IsChecked = s.Crop;
+        Get&lt;CheckBox&gt;(&quot;ContourBox&quot;).IsChecked = s.ShowContour;
+        _quarterTurns = s.QuarterTurns;
+        Get&lt;TextBlock&gt;(&quot;RotationText&quot;).Text = $&quot;Поворот: {_quarterTurns * 90}°&quot;;
+    }
+
+    private ImageDocument Doc() =&gt; _document ?? throw new InvalidOperationException(&quot;Сначала открой скан.&quot;);
+
+    private async Task RunAsync(Func&lt;Task&gt; operation)
+    {
+        if (_busy) return;
+        _busy = true;
+        Get&lt;WrapPanel&gt;(&quot;Toolbar&quot;).IsEnabled = false;
+        Get&lt;StackPanel&gt;(&quot;EffectsPanel&quot;).IsEnabled = false;
+        Status(&quot;Выполняется операция…&quot;);
+        try { await operation(); }
+        catch (Exception ex) { Status(&quot;Ошибка: &quot; + ex.Message); }
+        finally
+        {
+            Get&lt;WrapPanel&gt;(&quot;Toolbar&quot;).IsEnabled = true;
+            Get&lt;StackPanel&gt;(&quot;EffectsPanel&quot;).IsEnabled = true;
+            _busy = false;
+        }
+    }
+
+    private static Bitmap BitmapFrom(byte[] png)
+    {
+        using var stream = new MemoryStream(png);
+        return new Bitmap(stream);
+    }
+
+    private void ReplaceImage(string name, ref Bitmap? old, byte[]? bytes)
+    {
+        var next = bytes is null ? null : BitmapFrom(bytes);
+        Get&lt;Image&gt;(name).Source = next;
+        old?.Dispose(); old = next;
+    }
+
+    private async Task RefreshAsync()
+    {
+        var doc = Doc(); var settings = ReadSettings();
+        var result = await Task.Run(() =&gt; _processor.Preview(doc, settings));
+        ReplaceImage(&quot;OriginalImage&quot;, ref _originalBitmap, result.OriginalPng);
+        ReplaceImage(&quot;ResultImage&quot;, ref _resultBitmap, result.ResultPng);
+        Status(result.Status);
+    }
+
+    private async Task OpenPathAsync(string path)
+    {
+        var next = await Task.Run(() =&gt; ImageDocument.Open(path));
+        _document?.Dispose(); _document = next;
+        Title = &quot;ScanAligner — &quot; + Path.GetFileName(path);
+        SetSettings(new ProcessingSettings());
+        ReplaceImage(&quot;OriginalImage&quot;, ref _originalBitmap, null);
+        ReplaceImage(&quot;ResultImage&quot;, ref _resultBitmap, null);
+        await RefreshAsync();
+    }
+
+    private async Task OpenAsync()
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        { Title = &quot;Открыть скан&quot;, AllowMultiple = false, FileTypeFilter = new[] { ScanFiles } });
+        if (files.Count == 0) { Status(&quot;Открытие отменено.&quot;); return; }
+        string path = files[0].TryGetLocalPath() ?? throw new IOException(&quot;Требуется локальный файл.&quot;);
+        await OpenPathAsync(path);
+    }
+
+    private async Task SaveAsync()
+    {
+        var doc = Doc(); var s = ReadSettings();
+        await Task.Run(() =&gt; StateStore.Save(doc, s));
+        Status(&quot;Сохранено: &quot; + StateStore.PathFor(doc));
+    }
+
+    private async Task LoadAsync()
+    {
+        var doc = Doc();
+        SetSettings(await Task.Run(() =&gt; StateStore.Load(doc)));
+        await RefreshAsync();
+    }
+
+    private async Task ExportAsync()
+    {
+        var doc = Doc(); var s = ReadSettings();
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = &quot;Экспорт без потерь&quot;, SuggestedFileName = Path.GetFileNameWithoutExtension(doc.FilePath) + &quot;-aligned.png&quot;,
+            DefaultExtension = &quot;png&quot;, FileTypeChoices = new[] { PngFile, TiffFile }
+        });
+        if (file is null) { Status(&quot;Экспорт отменён.&quot;); return; }
+        string path = file.TryGetLocalPath() ?? throw new IOException(&quot;Требуется локальный путь.&quot;);
+        await Task.Run(() =&gt; _processor.Export(doc, s, path));
+        await RefreshAsync();
+        Status(&quot;Экспортировано: &quot; + path);
+    }
+
+    private async Task CopyAsync()
+    {
+        var doc = Doc(); var s = ReadSettings();
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard ?? throw new InvalidOperationException(&quot;Буфер недоступен.&quot;);
+        var png = await Task.Run(() =&gt; _processor.ClipboardPng(doc, s));
+        var bitmap = BitmapFrom(png);
+        try { await clipboard.SetBitmapAsync(bitmap); }
+        catch { bitmap.Dispose(); throw; }
+        _clipboardBitmap?.Dispose(); _clipboardBitmap = bitmap;
+        await RefreshAsync();
+        Status(doc.Is16Bit ? &quot;Скопировано в 8-битный буфер. Для 16 бит используй экспорт файла.&quot; : &quot;Полноразмерное изображение скопировано.&quot;);
+    }
+
+    private async Task RotateAsync(int delta)
+    {
+        _ = Doc();
+        SetSettings(ReadSettings() with { QuarterTurns = (_quarterTurns + delta + 4) % 4 });
+        await RefreshAsync();
+    }
+
+    private void ApplyTheme()
+    {
+        Application.Current!.RequestedThemeVariant = _theme switch
+        { &quot;Dark&quot; =&gt; ThemeVariant.Dark, &quot;Light&quot; =&gt; ThemeVariant.Light, _ =&gt; ThemeVariant.Default };
+    }
+
+    private Task ChangeThemeAsync()
+    {
+        _theme = _theme switch { &quot;System&quot; =&gt; &quot;Light&quot;, &quot;Light&quot; =&gt; &quot;Dark&quot;, _ =&gt; &quot;System&quot; };
+        ApplyTheme(); Preferences.Save(_theme); Status(&quot;Тема: &quot; + _theme);
+        return Task.CompletedTask;
+    }
+
+    private Task HelpAsync()
+    {
+        var dialog = new Window
+        {
+            Title = &quot;ScanAligner — справка&quot;, Width = 690, Height = 490,
+            Content = new ScrollViewer { Content = new TextBlock
+                { Text = Cli.Help, TextWrapping = Avalonia.Media.TextWrapping.Wrap, Margin = new Thickness(16) } }
+        };
+        return dialog.ShowDialog(this);
+    }
+
+    private async void OpenClicked(object? s, RoutedEventArgs e) =&gt; await RunAsync(OpenAsync);
+    private async void SaveClicked(object? s, RoutedEventArgs e) =&gt; await RunAsync(SaveAsync);
+    private async void LoadClicked(object? s, RoutedEventArgs e) =&gt; await RunAsync(LoadAsync);
+    private async void ExportClicked(object? s, RoutedEventArgs e) =&gt; await RunAsync(ExportAsync);
+    private async void CopyClicked(object? s, RoutedEventArgs e) =&gt; await RunAsync(CopyAsync);
+    private async void HelpClicked(object? s, RoutedEventArgs e) =&gt; await RunAsync(HelpAsync);
+    private async void ThemeClicked(object? s, RoutedEventArgs e) =&gt; await RunAsync(ChangeThemeAsync);
+    private async void ApplyClicked(object? s, RoutedEventArgs e) =&gt; await RunAsync(RefreshAsync);
+    private async void LeftClicked(object? s, RoutedEventArgs e) =&gt; await RunAsync(() =&gt; RotateAsync(-1));
+    private async void RightClicked(object? s, RoutedEventArgs e) =&gt; await RunAsync(() =&gt; RotateAsync(1));
+    private async void ResetClicked(object? s, RoutedEventArgs e) =&gt; await RunAsync(async () =&gt;
+    { SetSettings(new ProcessingSettings()); await RefreshAsync(); });
+
+    private async void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_busy) return;
+        Func&lt;Task&gt;? action = null;
+        if (e.Key == Key.F1) action = HelpAsync;
+        else if ((e.KeyModifiers &amp; (KeyModifiers.Control | KeyModifiers.Meta)) != 0)
+            action = e.Key switch
+            {
+                Key.O =&gt; OpenAsync, Key.S =&gt; SaveAsync, Key.L =&gt; LoadAsync,
+                Key.E =&gt; ExportAsync, Key.C =&gt; CopyAsync, Key.R =&gt; () =&gt; RotateAsync(1), _ =&gt; null
+            };
+        if (action is null) return;
+        e.Handled = true;
+        await RunAsync(action);
+    }
+}</pre></div><div class="tablewrap"><table><thead><tr><th>Группа методов</th><th>Назначение</th></tr></thead><tbody><tr><td>Конструктор / Opened / Closed / Closing</td><td>Подписки на события, запуск с путём, освобождение ресурсов, блокировка закрытия во время работы</td></tr><tr><td>Get&lt;T&gt; / Status</td><td>Типизированный поиск именованных контролов и вывод сообщений</td></tr><tr><td>ReadSettings / SetSettings</td><td>Перенос параметров между формой и record; валидация</td></tr><tr><td>RunAsync</td><td>Одна операция за раз, try/catch/finally, возвращает доступность кнопок</td></tr><tr><td>RefreshAsync / ReplaceImage</td><td>Обрабатывает preview, обновляет Bitmap и освобождает старый</td></tr><tr><td>OpenAsync / OpenPathAsync</td><td>Диалог и открытие другого скана</td></tr><tr><td>SaveAsync / LoadAsync</td><td>Состояние конкретного изображения</td></tr><tr><td>ExportAsync</td><td>Выбор имени и полноразмерный экспорт</td></tr><tr><td>CopyAsync</td><td>Полноразмерный PNG → Bitmap → SetBitmapAsync; держит Bitmap живым до следующего копирования/закрытия</td></tr><tr><td>RotateAsync</td><td>Четверти оборота; вычисление всегда с оригинала</td></tr><tr><td>ChangeThemeAsync / Preferences</td><td>Системная, светлая, тёмная тема; отдельный JSON настроек пользователя</td></tr><tr><td>OnKeyDown / HelpAsync</td><td>Ctrl или Cmd и F1, окно с тем же текстом справки, что и CLI</td></tr></tbody></table></div><div class="call warn"><b>Важно</b>Clipboard API рассчитан на Avalonia 12. В некоторых старых версиях API отличается. На macOS данные буфера могут запрашиваться лениво, поэтому копируй и вставляй до закрытия ScanAligner. Буфер и принимающая программа могут изменить глубину/метаданные. Если скан очень большой, полноразмерный Bitmap и PNG требуют дополнительной памяти; предпочтительнее экспорт файла.</div><h3>Проверка результата</h3><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code36">Копировать</button><pre class="code scroll" id="code36">dotnet build &quot;$SLN&quot;
+dotnet run --project &quot;$APP_DIR&quot; -- --self-test
+dotnet run --project &quot;$APP_DIR&quot;</pre></div><p><b>Ожидается:</b> Окно открывается, SelfTest проходит. Открой скан, настрой порог, нажми Применить, поверни ±90°, сохрани и загрузи JSON, экспортируй, вставь из буфера. Закрой окно и снова запусти для проверки темы.</p><p>После проверки, если хочешь зафиксировать этап:</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code37">Копировать</button><pre class="code scroll" id="code37">git status
+git add $APP_DIR
+git commit -m &quot;Implement Avalonia desktop interface&quot;</pre></div><h3>Контрольные вопросы</h3><ul><li>Почему Task.Run не должен менять Image.Source?</li><li>Зачем хранить старый Bitmap и Dispose после замены?</li><li>Чем файл пользовательской темы отличается от scan.png.json?</li></ul></section><section id="m12"><h2><span class="num">12</span>Практические проверки на сканах преподавателя</h2><p>Синтетические тесты показывают известную геометрию. Реальные сканы проверяют устойчивость к шуму, теням и белому фону. Скачай несколько файлов по ссылкам преподавателя, сохрани в samples/input. Начни с 300/600 DPI, затем пробуй 1200 DPI, если размер не превышает лимит. Не все сканы в каталоге представляют один прямоугольный объект: монеты, несколько предметов и листы с белыми полями могут потребовать ручного порога или дальнейшего улучшения алгоритма.</p><p><a href="https://disk.yandex.ru/d/4Nu5RMYKbHrNsA/Метро%20-%20600%20dpi">Метро — 600 dpi</a> · <a href="https://disk.yandex.ru/d/4Nu5RMYKbHrNsA">Полный каталог преподавателя</a></p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code38">Копировать</button><pre class="code scroll" id="code38">ls -lh samples/input
+# Сведения о конкретном файле (замени имя):
+sips -g pixelWidth -g pixelHeight -g dpiWidth -g dpiHeight -g format &quot;samples/input/scan.png&quot;
+shasum -a 256 &quot;samples/input/scan.png&quot;</pre></div><div class="tablewrap"><table><thead><tr><th>Проверка</th><th>Действие</th><th>Ожидается</th></tr></thead><tbody><tr><td>Загрузка</td><td>JPEG, PNG, TIFF; затем другой файл</td><td>Два предпросмотра, исходный файл не меняется</td></tr><tr><td>Контур</td><td>Автоматический, ручной порог</td><td>Зелёная граница вокруг нужного объекта; если нет — сообщение</td></tr><tr><td>Горизонталь</td><td>Align=true, сравнить с исходником</td><td>Грань горизонтальна/вертикальна, нет нежелательного 90°</td></tr><tr><td>Центр</td><td>Crop=false, переключить Center</td><td>Центр объекта совпадает с центром выходного холста</td></tr><tr><td>Поворот</td><td>+90° четыре раза; −90°</td><td>Ориентация возвращается; размеры W/H меняются местами</td></tr><tr><td>Обрезка</td><td>N=0, +20, −10</td><td>+20 даёт +40 px к каждой стороне, −10 даёт −20; одинаковые прочие условия</td></tr><tr><td>Состояние</td><td>Сохранить JSON, закрыть, открыть тот же скан, загрузить</td><td>Те же параметры, вид и поворот</td></tr><tr><td>Экспорт</td><td>PNG/TIFF, новое имя, сверить размеры</td><td>Размер соответствует кадру, а не 1600 px; оригинал неизменен</td></tr><tr><td>Буфер</td><td>Копировать и вставить в Preview/другой редактор</td><td>Полноразмерное изображение, для 16 бит — 8-битная копия</td></tr><tr><td>Ошибки</td><td>Пустой скан, повреждённый файл, слишком большой N, существующее имя</td><td>Понятное сообщение; приложение не завершается аварийно</td></tr><tr><td>Скорость</td><td>Большой допустимый скан</td><td>UI не зависает полностью; не растёт память без освобождения при повторных операциях</td></tr><tr><td>F1 / тема</td><td>Справка, Cmd+O, Cmd+R, переключение темы</td><td>Соответствующие действия, тема сохраняется</td></tr></tbody></table></div><p>После обработки снова выполни shasum -a 256 для оригинала. Хэш должен совпасть. Проверь размеры и глубину результата через sips либо редактор. Для оценки памяти на Mac: Activity Monitor → Memory → процесс ScanAligner/dotnet; зафиксируй размер исходника, пиковую память и время обработки. 4800 DPI может превысить допустимый размер, отказ с сообщением является корректным поведением этой версии.</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code39">Копировать</button><pre class="code scroll" id="code39">dotnet run --project &quot;$APP_DIR&quot; -- --cli &quot;samples/input/scan.png&quot; --output &quot;samples/output/check.png&quot; --crop --margin 0
+sips -g pixelWidth -g pixelHeight &quot;samples/output/check.png&quot;
+shasum -a 256 &quot;samples/input/scan.png&quot;</pre></div><p>Сохрани 2–3 скриншота: до/после, JSON, командная строка с SELF-TEST OK. Реальные измерения и наблюдения впиши в README или docs/test-results.md. Не выдумывай результаты. Если не проходит конкретный скан, приложи его и описание ошибки — это следующий отдельный шаг настройки детектора.</p><h3>Контрольные вопросы</h3><ul><li>Как доказать, что скан не менялся?</li><li>Почему проверяем именно размеры результата, а не размер файла в MB?</li><li>Что делать, если контур соответствует только внутренним линиям изображения?</li></ul></section><section id="m13"><h2><span class="num">13</span>Завершение, GitHub, демонстрация</h2><p>В репозиторий должны попасть исходники, Solution, .csproj, README, методичка и при желании несколько разрешённых маленьких образцов. Не добавляй большие чужие сканы, bin/obj, локальные настройки и экспорт. Если gitignore уже есть, дополни его только недостающими правилами.</p><div class="where where-file">Файл · .gitignore</div><div class="codewrap"><span class="lang">gitignore</span><button type="button" class="copybtn" data-copy="code40">Копировать</button><pre class="code scroll" id="code40"># Добавить в существующий .gitignore, если этих правил нет
+**/bin/
+**/obj/
+.DS_Store
+samples/input/
+samples/output/
+artifacts/</pre></div><div class="where where-file">Файл · README.md (адаптировать пути)</div><div class="codewrap"><span class="lang">markdown</span><button type="button" class="copybtn" data-copy="code41">Копировать</button><pre class="code scroll" id="code41"># ScanAligner
+
+Учебный проект №09. Автоматическое выравнивание растровых изображений.
+
+## Стек
+C# / .NET 10, Avalonia, OpenCvSharp4, System.Text.Json.
+
+## Архитектура
+ScanAligner.Core — библиотека. ScanAligner.App — GUI и CLI.
+
+## Сборка и запуск
+`dotnet build ScanAligner.sln`
+`dotnet run --project ScanAligner.App`
+`dotnet run --project ScanAligner.App -- --help`
+`dotnet run --project ScanAligner.App -- --self-test`
+
+## Возможности
+JPEG/PNG/TIFF, контур, выравнивание, центровка, поворот ±90°,
+обрезка N px, JSON, PNG/TIFF и буфер обмена.
+
+## Ограничения
+Один прямоугольный объект, первая страница TIFF, 8/16 бит.
+Метаданные DPI/ICC не переносятся. Для 16 бит использовать экспорт файла.
+Лимит 180 млн пикселей, 30 000 px на сторону.
+
+## Проверка
+Добавь свои результаты тестирования и скриншоты.</pre></div><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code42">Копировать</button><pre class="code scroll" id="code42">dotnet build &quot;$SLN&quot; -c Release
+dotnet run --project &quot;$APP_DIR&quot; -c Release -- --self-test
+git status
+git diff --stat
+git add &quot;$CORE_DIR&quot; &quot;$APP_DIR&quot; README.md .gitignore docs
+git commit -m &quot;Complete ScanAligner project&quot;
+git remote -v</pre></div><p>Если remote уже настроен, используй существующий. Если нет — создай личный пустой репозиторий на GitHub и добавь его URL. Выполняй push после проверки git status и содержимого коммита.</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code43">Копировать</button><pre class="code scroll" id="code43">git push -u origin main</pre></div><p>При необходимости подготовь самостоятельный macOS ARM64 build. Это папка запуска, не подписанный macOS .app/инсталлятор. Перед демонстрацией проверь её на своей машине:</p><div class="where where-any">Терминал macOS · корень проекта</div><div class="codewrap"><span class="lang">bash</span><button type="button" class="copybtn" data-copy="code44">Копировать</button><pre class="code scroll" id="code44">dotnet publish &quot;$APP_DIR&quot; -c Release -r osx-arm64 --self-contained true -o artifacts/osx-arm64
+./artifacts/osx-arm64/ScanAligner.App --self-test
+./artifacts/osx-arm64/ScanAligner.App</pre></div><div class="call tip"><b>Важно</b>Публикация Windows требует нативного runtime win для OpenCvSharp, соответствующего целевой архитектуре и версии; macOS runtime нельзя использовать на Windows. Не обещай Windows-сборку, пока не проверишь её. Для демонстрации на Mac достаточно существующей среды. Jupyter Notebook необязателен: преподавателю можно показать терминал с командами. Если нужен ноутбук, добавь Markdown и Python-ячейки subprocess.run([...], check=True) для CLI, не подключай Python к основному приложению.</div><p>Порядок показа: архитектура двух проектов → открытие скана → подсветка → выравнивание → центрирование без обрезки → ±90° → N → сохранение/загрузка JSON → экспорт → вставка в буфер → CLI → SelfTest → GitHub.</p><h3>Контрольные вопросы</h3><ul><li>Что такое self-contained publish?</li><li>Чем отличается runtime-пакет для ARM64 и Windows?</li><li>Какие артефакты не нужно коммитить?</li></ul></section><section id="m14"><h2><span class="num">14</span>Подготовка к защите и диагностика ошибок</h2><div class="tablewrap"><table><thead><tr><th>Вопрос</th><th>Краткий ответ</th></tr></thead><tbody><tr><td>Что делает программа?</td><td>Из скана выделяет полезный объект, выравнивает по грани, центрирует, поворачивает и обрезает, сохраняя оригинал.</td></tr><tr><td>Почему два проекта?</td><td>Core — независимая библиотека, App — два способа взаимодействия. KISS и повторное использование.</td></tr><tr><td>Как ищется контур?</td><td>Серый, blur, инвертированный порог, закрытие, внешние контуры, фильтрация, наибольшая площадь.</td></tr><tr><td>Как вычисляется угол?</td><td>atan2 по двум вершинам MinAreaRect, нормализация к ближайшей оси; компенсация по матрице OpenCV.</td></tr><tr><td>Как работает центровка?</td><td>Разность центра холста и повёрнутого центра объекта превращается в смещение.</td></tr><tr><td>Почему нельзя просто повернуть 1600 px и сохранить?</td><td>Потеряем исходную детализацию. План переносится в координаты оригинала.</td></tr><tr><td>90° и 12°: разница?</td><td>90° — перестановка пикселей; 12° — интерполяция.</td></tr><tr><td>Как соблюдается ООП?</td><td>Контракт IContourDetector, общий алгоритм в abstract классе, два переопределения GetThreshold, инкапсуляция Mat.</td></tr><tr><td>Что такое event?</td><td>Сигнал от объекта, на который подписывается обработчик. Click/Opened/KeyDown.</td></tr><tr><td>Почему IDisposable?</td><td>Mat и Bitmap содержат нативные ресурсы, требуется детерминированное освобождение.</td></tr><tr><td>Что такое JSON состояния?</td><td>Версия, имя, размеры, параметры обработки, не изображение.</td></tr><tr><td>Как гарантируется качество?</td><td>Не масштабируем исходник при экспорте, один affine, точный quarter-turn, lossless PNG/TIFF; геометрия всё же изменяет пиксели.</td></tr><tr><td>Как протестировано?</td><td>Встроенные проверки плюс реальные сканы; реальные результаты необходимо показать после запуска.</td></tr></tbody></table></div><h3>Частые проблемы</h3><div class="tablewrap"><table><thead><tr><th>Симптом</th><th>Причина / исправление</th></tr></thead><tbody><tr><td>NETSDK1045</td><td>Не выбран .NET 10 SDK; dotnet --info, global.json</td></tr><tr><td>NU1101 / NU1102</td><td>Недоступна нужная версия пакета; проверь NuGet source, не меняй наугад</td></tr><tr><td>DllNotFoundException</td><td>Нет нативного OpenCvSharpExtern или неверная архитектура; проверь runtime ARM64</td></tr><tr><td>CS0246</td><td>Нет using, ссылки на Core, файла, неверный namespace</td></tr><tr><td>AXAML ошибка Click / x:Class</td><td>Нужный обработчик отсутствует или namespace отличается</td></tr><tr><td>Clipboard.SetBitmapAsync отсутствует</td><td>Проверь Avalonia 12 и using Avalonia.Input.Platform</td></tr><tr><td>Контур не найден</td><td>Ручной порог, другие сканы; объект может сливаться с фоном</td></tr><tr><td>Обрезка неверна</td><td>Проверь угол, подсветку, знак N, размер и границы</td></tr><tr><td>Экспорт уже существует</td><td>Укажи новое имя — защита оригинала</td></tr><tr><td>Слишком большое изображение</td><td>Проверь размер и лимиты, начни с меньшего DPI</td></tr><tr><td>Поворот на 90° неверный</td><td>Убедись, что QuarterTurns 0…3 и Cv2.Rotate после WarpAffine</td></tr><tr><td>F1 на Mac не срабатывает</td><td>Попробуй Fn+F1 или кнопку справки; клавиатура может обрабатывать F-клавиши</td></tr></tbody></table></div><p>При каждой ошибке: прочитай первую диагностическую строку, запиши путь и номер, сравни соответствующий файл с методичкой. Попроси Codex предложить минимальный патч, не заменять проект целиком. После исправления повтори сборку и SelfTest.</p><h3>Контрольные вопросы</h3><ul><li>Объясни весь путь данных от ImRead до ImWrite своими словами.</li><li>Где именно мы применили наследование, полиморфизм и события?</li><li>Какие ограничения ты назовёшь преподавателю честно?</li></ul></section><section id="mentor"><h2>Промпт Codex — режим наставника</h2><p>Передай это уточнение Codex. Положи HTML в docs/ (если хочешь, чтобы он мог читать его локально). После каждого модуля указывай его номер.</p><div class="where where-info">Промпт — вставить в чат Codex</div><div class="codewrap"><span class="lang">text</span><button type="button" class="copybtn" data-copy="code45">Копировать</button><pre class="code scroll" id="code45">Ты мой наставник по C# / .NET 10, а не исполнитель учебного проекта. Работаем по HTML-методичке ScanAligner_guide.html. Я самостоятельно переписываю и понимаю исходный код, ты проверяешь его. Принцип KISS: одно решение и ровно два проекта ScanAligner.Core (библиотека) и ScanAligner.App (Avalonia + CLI). Не добавляй третьего проекта, xUnit, MVVM-фреймворков или других зависимостей без согласования. В методичке выбран простой code-behind для UI; алгоритмы живут только в Core. Используем установленный .NET 10, C# 14, Avalonia 12, OpenCvSharp4 и совместимый нативный пакет macOS ARM64, System.Text.Json, Git. Учитывай фактические имена/пути и версии существующей среды; не создавай повторно Solution, не меняй уже работающую конфигурацию автоматически.
+
+Задание: JPEG/PNG/TIFF, грязно-белый фон, уменьшенная копия, поиск и подсветка контура, автоматическое горизонтальное выравнивание, центровка, отдельные повороты ±90°, обрезка с N в исходных пикселях, оригинал не изменяется, JSON рядом с изображением, полноразмерный PNG/TIFF без сжатия с потерями, буфер обмена, GUI/CLI, тема, F1, горячие клавиши. Поворот на произвольный угол требует интерполяции; не обещай абсолютной идентичности пикселей или переноса DPI/ICC. Прототип ориентирован на один прямоугольный объект на скане; при неверном контуре помогаем подбирать порог. Не скрывай ограничения, не усложняй код без причины.
+
+Порядок работы: я называю номер модуля методички и присылаю нужный фрагмент или кладу HTML в docs/. Сначала прочитай соответствующий раздел и текущие файлы; объясни цель, новые механизмы C#, алгоритмы, свойства и методы. Составь короткий список файлов. Не пиши код в файлы и не изменяй их без прямого разрешения. Я переношу код вручную. После этого проверь соответствие методичке, dotnet build, а когда готов SelfTest — dotnet run --project &lt;App&gt; -- --self-test. Для запуска GUI потребуется моя ручная проверка. Если ошибка, покажи конкретный файл, строку, причину и минимальное исправление; не переписывай весь проект. Учитывай фактическую версию API Avalonia/OpenCvSharp, проверяй её по проекту и документации; не подменяй пакеты без обсуждения. При каждом этапе дай 2–3 контрольных вопроса, критерии готовности и предложи сообщение коммита. Не делай git commit/push без разрешения. Никогда не изменяй исходные сканы, не публикуй их без согласия, не трогай чужие проекты, не удаляй файлы и настройки, не раскрывай секреты. Не переходи к следующему модулю без моего подтверждения.
+
+Первое действие: проверь реальные пути двух .csproj, Solution (.sln или .slnx), TargetFramework net10.0, ссылку App -&gt; Core, NuGet-пакеты и build. Убедись, что namespace в методичке совпадают с фактическими (или согласуй точечное изменение). Проверь наличие HTML в docs/ или попроси меня передать первый модуль. Никакого самостоятельного написания основного кода. После проверки предложи начать модуль 1.</pre></div></section>
+<section id="checklist" class="check"><h2>Итоговый чек-лист</h2><p>Отмечай только фактически выполненные и проверенные пункты. Прогресс хранится локально в браузере (если разрешён localStorage для локального файла).</p><div class="progress" id="progress1">Выполнено 0 из 14</div><div class="checklist" data-key="scanaligner_guide_v1" data-n="14" data-progress="progress1" data-banner="banner1"><label class="task"><input type="checkbox" data-i="0"><span class="txt">01. Рабочее окружение и карта проекта — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="1"><span class="txt">02. Технологии, ООП и архитектура KISS — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="2"><span class="txt">03. Модель настроек обработки — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="3"><span class="txt">04. Растровые изображения, загрузка и уменьшение — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="4"><span class="txt">05. Поиск и подсветка контура — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="5"><span class="txt">06. Геометрия: горизонтальное выравнивание, центровка, обрезка и ±90° — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="6"><span class="txt">07. Конвейер обработки, подсветка, PNG/TIFF — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="7"><span class="txt">08. Состояние проекта: JSON рядом со сканом — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="8"><span class="txt">09. Командная строка и встроенное тестирование — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="9"><span class="txt">10. Avalonia: основы интерфейса и разметка — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="10"><span class="txt">11. Avalonia: логика окна, события, фоновые задачи, буфер обмена — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="11"><span class="txt">12. Практические проверки на сканах преподавателя — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="12"><span class="txt">13. Завершение, GitHub, демонстрация — выполнено и проверено</span></label><label class="task"><input type="checkbox" data-i="13"><span class="txt">14. Подготовка к защите и диагностика ошибок — выполнено и проверено</span></label></div><div class="done-banner" id="banner1">Все модули отмечены. Перед сдачей ещё раз запусти SelfTest и демонстрацию реального скана.</div></section>
+<footer><p><b>Документация и источники для самостоятельного изучения</b></p><p><a href="https://learn.microsoft.com/dotnet/csharp/">C#</a> · <a href="https://learn.microsoft.com/dotnet/core/tools/">.NET CLI</a> · <a href="https://www.nuget.org/packages/OpenCvSharp4/">OpenCvSharp4 / NuGet</a> · <a href="https://shimat.github.io/opencvsharp/api/OpenCvSharp.Cv2.html">OpenCvSharp API</a> · <a href="https://docs.opencv.org/4.x/d4/da8/group__imgcodecs.html">OpenCV codecs</a> · <a href="https://docs.opencv.org/4.x/da/d6e/tutorial_py_geometric_transformations.html">Геометрия OpenCV</a> · <a href="https://docs.avaloniaui.net/docs/services/clipboard">Avalonia Clipboard</a> · <a href="https://docs.avaloniaui.net/docs/services/file-dialogs">Avalonia File Dialogs</a> · <a href="https://docs.avaloniaui.net/docs/avalonia12-breaking-changes">Avalonia 12</a> · <a href="https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/overview">System.Text.Json</a>.</p><p>Оформление основано на предоставленном HTML-шаблоне методички ЛР №8. Все примеры кода и схемы адаптированы к ScanAligner.</p></footer></div><script>
+  function initChecklist(box) {
+    const key = box.dataset.key, n = +box.dataset.n;
+    const prog = document.getElementById(box.dataset.progress);
+    const banner = document.getElementById(box.dataset.banner);
+    let state = {};
+    try { const v = localStorage.getItem(key); state = v ? JSON.parse(v) : {}; } catch (e) { state = {}; }
+    const boxes = [...box.querySelectorAll('input[type=checkbox]')];
+    function refresh() {
+      let done = 0;
+      boxes.forEach(b => {
+        const on = !!state[b.dataset.i];
+        b.checked = on;
+        b.closest('.task').classList.toggle('done', on);
+        if (on) done++;
+      });
+      prog.textContent = 'Выполнено ' + done + ' из ' + n;
+      banner.classList.toggle('show', done === n);
+    }
+    boxes.forEach(b => b.addEventListener('change', () => {
+      if (b.checked) state[b.dataset.i] = true; else delete state[b.dataset.i];
+      try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {}
+      refresh();
+    }));
+    refresh();
+  }
+  document.querySelectorAll('.checklist').forEach(initChecklist);
+
+  document.querySelectorAll('.copybtn').forEach(btn => btn.addEventListener('click', async () => {
+    const text = document.getElementById(btn.dataset.copy).innerText;
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+      ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
+    }
+    btn.textContent = ok ? 'Скопировано' : 'Выдели вручную';
+    setTimeout(() => { btn.textContent = 'Копировать'; }, 2000);
+  }));
+
+const themeButton=document.getElementById('themeButton');let currentTheme=null;try{currentTheme=localStorage.getItem('scanaligner_theme')}catch(e){}if(currentTheme)document.documentElement.dataset.theme=currentTheme;themeButton.addEventListener('click',()=>{const old=document.documentElement.dataset.theme|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const next=old==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('scanaligner_theme',next)}catch(e){}});
+</script></body></html>
