@@ -20,15 +20,33 @@ internal static class Program
             if (args.Length > 0 && args[0] == "--cli") return Cli.Run(args);
             if (args.Length > 1 || (args.Length == 1 && args[0].StartsWith("--")))
                 throw new ArgumentException("Неверные аргументы. Используй --help.");
-            StartupPath = args.Length == 1 ? args[0] : null;
-            BuildAvaloniaApp().StartWithClassicDesktopLifetime(Array.Empty<string>());
-            return 0;
+            return RunDesktop(args.Length == 1 ? args[0] : null);
         }
         catch (Exception ex)
         {
             Console.Error.WriteLine(ex.Message);
             return 1;
         }
+    }
+
+    private static int RunDesktop(string? path)
+    {
+        using var instance = new Mutex(false, "ScanAligner.Desktop");
+        bool acquired;
+        try { acquired = instance.WaitOne(0); }
+        catch (AbandonedMutexException) { acquired = true; }
+        if (!acquired)
+        {
+            Console.WriteLine("ScanAligner уже запущен. Используй открытое окно.");
+            return 0;
+        }
+
+        try
+        {
+            StartupPath = path;
+            return BuildAvaloniaApp().StartWithClassicDesktopLifetime(Array.Empty<string>());
+        }
+        finally { instance.ReleaseMutex(); }
     }
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()

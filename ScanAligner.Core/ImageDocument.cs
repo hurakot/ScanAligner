@@ -5,7 +5,7 @@ namespace ScanAligner.Core;
 public sealed class ImageDocument : IDisposable
 {
     public const int PreviewSide = 1600;
-    public const long MaxPixels = 180_000_000;
+    public const long MaxPixels = 210_000_000;
     public const int MaxSide = 30_000;
     internal Mat Original { get; }
     internal Mat Preview { get; }
@@ -21,6 +21,10 @@ public sealed class ImageDocument : IDisposable
         Original = original;
         Preview = preview;
     }
+
+    internal static bool IsSizeAllowed(int width, int height) =>
+        width > 0 && height > 0 && width <= MaxSide && height <= MaxSide &&
+        (long)width * height <= MaxPixels;
 
     public static void CheckSize(int width, int height)
     {
