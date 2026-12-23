@@ -1,9 +1,78 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="ScanAligner.App.MainWindow"
-        Title="ScanAligner.App">
-    Welcome to Avalonia!
+        Title="ScanAligner" Width="1180" Height="750"
+        MinWidth="760" MinHeight="500">
+  <DockPanel Margin="12">
+    <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" TextWrapping="Wrap"
+               Margin="0,10,0,0" Text="Откройте изображение." />
+    <WrapPanel x:Name="Toolbar" DockPanel.Dock="Top" Margin="0,0,0,12">
+      <Button Content="Открыть" Click="OpenClicked" Margin="0,0,6,6"/>
+      <Button Content="Сохранить настройки" Click="SaveClicked" Margin="0,0,6,6"/>
+      <Button Content="Загрузить настройки" Click="LoadClicked" Margin="0,0,6,6"/>
+      <Button Content="Экспорт" Click="ExportClicked" Margin="0,0,6,6"/>
+      <Button Content="Копировать изображение" Click="CopyClicked" Margin="0,0,6,6"/>
+      <Button Content="F1 — справка" Click="HelpClicked" Margin="0,0,6,6"/>
+      <Button Content="Тема" Click="ThemeClicked" Margin="0,0,6,6"/>
+    </WrapPanel>
+    <Grid ColumnDefinitions="*,*,280">
+      <Grid Grid.Column="0" RowDefinitions="Auto,*" Margin="0,0,8,0">
+        <TextBlock Text="Оригинал / контур" FontWeight="Bold" Margin="0,0,0,6"/>
+        <Border Grid.Row="1" Background="#777777" Padding="4">
+          <Image x:Name="OriginalImage" Stretch="Uniform"/>
+        </Border>
+      </Grid>
+      <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="0,0,8,0">
+        <TextBlock Text="Результат" FontWeight="Bold" Margin="0,0,0,6"/>
+        <Border Grid.Row="1" Background="#777777" Padding="4">
+          <!-- Canvas даёт стабильную систему координат при расширении холста. -->
+          <Canvas x:Name="ResultViewport" Background="Transparent" ClipToBounds="True">
+            <Image x:Name="ResultImage" Stretch="Fill" IsHitTestVisible="False"/>
+          </Canvas>
+        </Border>
+      </Grid>
+      <ScrollViewer Grid.Column="2">
+        <StackPanel x:Name="EffectsPanel" Spacing="8" Margin="8,0,0,0">
+          <TextBlock Text="Настройки обработки" FontWeight="Bold"/>
+          <TextBlock Text="Поиск контура"/>
+          <ComboBox x:Name="ModeBox" SelectedIndex="0" HorizontalAlignment="Stretch">
+            <ComboBoxItem Content="Автоматический"/>
+            <ComboBoxItem Content="Ручной порог"/>
+          </ComboBox>
+          <TextBlock x:Name="ThresholdInfo" Text="Порог: авто"/>
+          <TextBlock Text="Ручной порог (1–254)"/>
+          <NumericUpDown x:Name="ThresholdBox" Minimum="1" Maximum="254" Value="235" Increment="1" FormatString="0"/>
+          <CheckBox x:Name="ContourBox" Content="Подсветить контур" IsChecked="True"/>
+          <TextBlock Text="Положение объекта" FontWeight="Bold"/>
+          <CheckBox x:Name="AlignBox" Content="Автовыравнивание по наклону и тексту" IsChecked="True"/>
+          <Button Content="Автоматически выровнять" Click="AutoAlignClicked"/>
+          <CheckBox x:Name="CenterBox" Content="Центрировать" IsChecked="True"/>
+          <TextBlock x:Name="RotationText" Text="Поворот: 0°"/>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Content="−90°" Click="LeftClicked"/>
+            <Button Content="+90°" Click="RightClicked"/>
+          </StackPanel>
+          <TextBlock x:Name="AngleText" Text="Доп. угол: 0°"/>
+          <Slider x:Name="AngleSlider" Minimum="-180" Maximum="180" Value="0" TickFrequency="1" IsSnapToTickEnabled="True"/>
+          <TextBlock x:Name="XText" Text="Смещение X: 0 px"/>
+          <Slider x:Name="XSlider" Minimum="-100" Maximum="100" Value="0" TickFrequency="1" IsSnapToTickEnabled="True"/>
+          <TextBlock x:Name="YText" Text="Смещение Y: 0 px (+ вверх)"/>
+          <Slider x:Name="YSlider" Minimum="-100" Maximum="100" Value="0" TickFrequency="1" IsSnapToTickEnabled="True"/>
+          <Button x:Name="ResetOffsetButton" Content="Сбросить смещение" Click="ResetOffsetsClicked"/>
+          <TextBlock Text="Фон и обрезка" FontWeight="Bold"/>
+          <ComboBox x:Name="BackgroundBox" SelectedIndex="0" HorizontalAlignment="Stretch">
+            <ComboBoxItem Content="Цвет скана"/>
+            <ComboBoxItem Content="Белый"/>
+            <ComboBoxItem Content="Прозрачный"/>
+          </ComboBox>
+          <CheckBox x:Name="CropBox" Content="Обрезать по контуру"/>
+          <TextBlock Text="Поля обрезки N, px (оригинал)"/>
+          <NumericUpDown x:Name="MarginBox" Minimum="-10000" Maximum="10000" Value="0" Increment="1" FormatString="0"/>
+          <TextBlock x:Name="CropHint" Text="Перетащи объект мышью. Y: плюс вверх, минус вниз." TextWrapping="Wrap" Opacity="0.75"/>
+          <Button Content="Сбросить" HorizontalAlignment="Stretch" Click="ResetClicked"/>
+          <TextBlock Text="Предпросмотр обновляется автоматически. Экспорт использует исходное разрешение." TextWrapping="Wrap" Opacity="0.75"/>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
 </Window>

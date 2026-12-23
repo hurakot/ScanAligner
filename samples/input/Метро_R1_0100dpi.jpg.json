@@ -1,0 +1,16 @@
+{
+  "Version": 1,
+  "ImageName": "\u041C\u0435\u0442\u0440\u043E_R1_0100dpi.jpg",
+  "Width": 413,
+  "Height": 413,
+  "Settings": {
+    "Mode": "Automatic",
+    "Threshold": 235,
+    "Align": true,
+    "Center": true,
+    "Crop": false,
+    "ShowContour": true,
+    "Margin": 0,
+    "QuarterTurns": 1
+  }
+}
